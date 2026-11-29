@@ -1,5 +1,5 @@
 # Chạy tay một lần: tải bộ cài CHÍNH THỨC của nhà phát hành, lấy icon ứng dụng làm logo nhận diện (96 px).
-# Không cài gì. Kết quả đẩy lên nhánh icon/run-<lần chạy> để rà soát trước khi đưa vào Assets/Logos.
+# UltraViewer và WPS được cài thử trên máy CI (máy ảo bị xoá sau khi chạy) vì icon bộ cài khác icon chương trình. Kết quả đẩy lên nhánh icon/run-<lần chạy> để rà soát trước khi đưa vào Assets/Logos.
 name: lay-icon
 
 on:
@@ -76,6 +76,25 @@ jobs:
           }
           $log | Set-Content out\ket-qua.txt -Encoding utf8
           Get-Content out\ket-qua.txt
+          exit 0
+
+      - name: Cài thử trên máy CI (bị xoá sau khi chạy) để lấy icon chương trình thật
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $log = @()
+          # UltraViewer: bộ cài Inno Setup, icon bộ cài là icon chung nên lấy từ chương trình đã cài.
+          Start-Process dl\ultraviewer.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+          $uv = Get-ChildItem "${env:ProgramFiles(x86)}\UltraViewer", "$env:ProgramFiles\UltraViewer" -Filter 'UltraViewer_Desktop.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($uv) { python tools/lay_icon.py $uv.FullName out\ultraviewer.png 2>&1 | ForEach-Object { $log += "ultraviewer (đã cài) | $_" } } else { $log += 'ultraviewer | không thấy chương trình sau khi cài' }
+          # WPS: cài bằng winget (bản người dùng), lấy icon trình khởi chạy.
+          winget install --id Kingsoft.WPSOffice --exact --silent --accept-source-agreements --accept-package-agreements --disable-interactivity | Out-Null
+          $wps = Get-ChildItem "$env:LocalAppData\Kingsoft", "${env:ProgramFiles(x86)}\Kingsoft", "$env:ProgramFiles\Kingsoft" -Filter 'ksolaunch.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($wps) { python tools/lay_icon.py $wps.FullName out\wps.png 2>&1 | ForEach-Object { $log += "wps (đã cài) | $_" } } else { $log += 'wps | không thấy ksolaunch.exe sau khi cài' }
+          $log | Add-Content out\ket-qua.txt -Encoding utf8
+          $log
           exit 0
 
       - name: Đẩy kết quả lên nhánh icon
