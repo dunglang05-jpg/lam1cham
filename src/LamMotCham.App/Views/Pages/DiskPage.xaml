@@ -46,7 +46,7 @@
                                             </TextBlock>
                                         </StackPanel>
                                     </DockPanel>
-                                    <ProgressBar Style="{StaticResource MeterBar}" Height="8" Value="{Binding UsedPercent, Mode=OneWay}" Margin="0,8,0,3" />
+                                    <ProgressBar Style="{StaticResource MeterBar}" Height="8" c:Motion.Value="{Binding UsedPercent, Mode=OneWay}" Margin="0,8,0,3" />
                                     <TextBlock Text="{Binding Free}" FontSize="11" Foreground="{StaticResource Text2Brush}" HorizontalAlignment="Right" />
                                 </StackPanel>
                             </DataTemplate>

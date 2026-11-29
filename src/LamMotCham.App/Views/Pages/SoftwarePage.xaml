@@ -97,7 +97,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:TaskRowViewModel}">
-                                <Border CornerRadius="12" BorderThickness="1" Padding="12,11" Margin="0,0,10,10" MinHeight="118">
+                                <Border CornerRadius="12" BorderThickness="1" Padding="12,11" Margin="0,0,10,10" MinHeight="118" c:Motion.Entrance="True">
                                     <Border.Style>
                                         <Style TargetType="Border">
                                             <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />

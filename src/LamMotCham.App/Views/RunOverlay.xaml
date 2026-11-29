@@ -37,7 +37,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:TaskRowViewModel}">
-                                    <ProgressBar Value="{Binding SegmentValue, Mode=OneWay}" Maximum="100" Height="12" Margin="2,0" ToolTip="{Binding Name}">
+                                    <ProgressBar c:Motion.Value="{Binding SegmentValue, Mode=OneWay}" Maximum="100" Height="12" Margin="2,0" ToolTip="{Binding Name}">
                                         <ProgressBar.Style>
                                             <Style TargetType="ProgressBar" BasedOn="{StaticResource MeterBar}">
                                                 <Setter Property="Height" Value="12" />
@@ -189,19 +189,19 @@
                         <TextBlock FontSize="12" Foreground="{StaticResource Text3Brush}">
                             <Run Text="CPU" /> <Run Text="{Binding Machine.Cpu.Value, Mode=OneWay}" /><Run Text="{Binding Machine.Cpu.Unit, Mode=OneWay}" />
                         </TextBlock>
-                        <ProgressBar Style="{StaticResource GreenMeter}" Value="{Binding Machine.Cpu.Percent, Mode=OneWay}" Margin="0,4,0,0" />
+                        <ProgressBar Style="{StaticResource GreenMeter}" c:Motion.Value="{Binding Machine.Cpu.Percent, Mode=OneWay}" Margin="0,4,0,0" />
                     </StackPanel>
                     <StackPanel Margin="5,0">
                         <TextBlock FontSize="12" Foreground="{StaticResource Text3Brush}">
                             <Run Text="RAM trống" /> <Run Text="{Binding Machine.Ram.Value, Mode=OneWay}" /> <Run Text="{Binding Machine.Ram.Unit, Mode=OneWay}" />
                         </TextBlock>
-                        <ProgressBar Style="{StaticResource GreenMeter}" Value="{Binding Machine.Ram.Percent, Mode=OneWay}" Margin="0,4,0,0" />
+                        <ProgressBar Style="{StaticResource GreenMeter}" c:Motion.Value="{Binding Machine.Ram.Percent, Mode=OneWay}" Margin="0,4,0,0" />
                     </StackPanel>
                     <StackPanel Margin="10,0,0,0">
                         <TextBlock FontSize="12" Foreground="{StaticResource Text3Brush}">
                             <Run Text="Ổ hệ thống trống" /> <Run Text="{Binding Machine.SystemDisk.Value, Mode=OneWay}" /> <Run Text="{Binding Machine.SystemDisk.Unit, Mode=OneWay}" />
                         </TextBlock>
-                        <ProgressBar Style="{StaticResource GreenMeter}" Value="{Binding Machine.SystemDisk.Percent, Mode=OneWay}" Margin="0,4,0,0" />
+                        <ProgressBar Style="{StaticResource GreenMeter}" c:Motion.Value="{Binding Machine.SystemDisk.Percent, Mode=OneWay}" Margin="0,4,0,0" />
                     </StackPanel>
                 </UniformGrid>
 
@@ -218,7 +218,7 @@
                         <ItemsControl ItemsSource="{Binding RunRows}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:TaskRowViewModel}">
-                                    <Border BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,0,0,1" Padding="0,8">
+                                    <Border BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,0,0,1" Padding="0,8" c:Motion.Entrance="True">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="34" />
@@ -236,7 +236,7 @@
                                             </Image>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
                                                 <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" />
-                                                <ProgressBar Style="{StaticResource MeterBar}" Height="5" Value="{Binding Progress, Mode=OneWay}" Margin="0,5,0,1"
+                                                <ProgressBar Style="{StaticResource MeterBar}" Height="5" c:Motion.Value="{Binding Progress, Mode=OneWay}" Margin="0,5,0,1"
                                                              Visibility="{Binding ShowRowBar, Converter={StaticResource Vis}}" />
                                                 <TextBlock Text="{Binding Message}" Style="{StaticResource Secondary}" TextWrapping="Wrap"
                                                            Visibility="{Binding IsProblem, Converter={StaticResource Vis}}" />

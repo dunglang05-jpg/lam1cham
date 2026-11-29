@@ -127,10 +127,15 @@
                 <StackPanel>
                     <TextBlock Text="Không gian làm việc" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource SourceListLabelBrush}" Margin="10,0,0,4"
                                Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}, ConverterParameter=invert}" />
-                    <ItemsControl ItemsSource="{Binding Nav}" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="Mô-đun">
+                    <Grid>
+                    <!-- Khối nền xanh trượt tới mục đang chọn (Motion.Highlight), thay cho nền riêng của từng mục -->
+                    <Border x:Name="NavPill" Background="{StaticResource NavActiveBrush}" CornerRadius="8" VerticalAlignment="Top" Height="36"
+                            Opacity="0" IsHitTestVisible="False" />
+                    <ItemsControl ItemsSource="{Binding Nav}" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="Mô-đun"
+                                  c:Motion.Highlight="{Binding ElementName=NavPill}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:NavItem}">
-                                <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                <RadioButton Style="{StaticResource NavButton}" Tag="slide" GroupName="Nav" IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                              AutomationProperties.Name="{Binding Label}" ToolTip="{Binding Label}">
                                     <StackPanel Orientation="Horizontal">
                                         <Border Width="24" Height="24" CornerRadius="6" Background="{Binding IconKey, Converter={StaticResource IconColor}}" Margin="0,0,10,0">
@@ -143,6 +148,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    </Grid>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -324,7 +330,7 @@
                             <TextBlock Text="Một chạm – Sẵn sàng sử dụng" FontSize="13" Foreground="{StaticResource Text2Brush}" />
                         </StackPanel>
                     </StackPanel>
-                    <ProgressBar Style="{StaticResource ThinProgress}" Value="{Binding Machine.StartupPercent, Mode=OneWay}" Maximum="100" Margin="0,24,0,0"
+                    <ProgressBar Style="{StaticResource ThinProgress}" c:Motion.Value="{Binding Machine.StartupPercent, Mode=OneWay}" Maximum="100" Margin="0,24,0,0"
                                  AutomationProperties.Name="Tiến độ khởi động" />
                     <TextBlock Text="{Binding Machine.StartupText}" FontSize="13" Foreground="{StaticResource Text3Brush}" Margin="0,8,0,10" />
                     <ItemsControl ItemsSource="{Binding Machine.StartupSteps}">

@@ -99,6 +99,8 @@
 
     <!-- Đường cong chuyển động dùng chung -->
     <CubicEase x:Key="EaseOut" EasingMode="EaseOut" />
+    <!-- Lò xo nhẹ cho núm công tắc (vượt ~1 px rồi về đúng chỗ) -->
+    <BackEase x:Key="SpringOut" EasingMode="EaseOut" Amplitude="0.35" />
     <Duration x:Key="FastDuration">0:0:0.14</Duration>
 
     <conv:IconConverter x:Key="ThemeIcon" />
@@ -450,6 +452,9 @@
                             <Setter TargetName="Active" Property="Opacity" Value="1" />
                             <Setter Property="Foreground" Value="White" />
                             <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                        <Trigger Property="Tag" Value="slide">
+                            <Setter TargetName="Active" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -880,15 +885,20 @@
             </Grid>
         </Grid>
         <ControlTemplate.Triggers>
-            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                <BeginStoryboard>
-                    <Storyboard RepeatBehavior="Forever">
-                        <DoubleAnimation Storyboard.TargetName="Shine"
-                                         Storyboard.TargetProperty="(Border.Background).(Brush.RelativeTransform).(TranslateTransform.X)"
-                                         From="-1" To="1" Duration="0:0:1.6" BeginTime="0:0:0.4" />
-                    </Storyboard>
-                </BeginStoryboard>
-            </EventTrigger>
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="ShineRun">
+                        <Storyboard RepeatBehavior="Forever">
+                            <DoubleAnimation Storyboard.TargetName="Shine"
+                                             Storyboard.TargetProperty="(Border.Background).(Brush.RelativeTransform).(TranslateTransform.X)"
+                                             From="-1" To="1" Duration="0:0:1.6" BeginTime="0:0:0.4" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <StopStoryboard BeginStoryboardName="ShineRun" />
+                </Trigger.ExitActions>
+            </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
 
@@ -933,16 +943,24 @@
                     <Grid x:Name="Root" Width="40" Height="24" Background="Transparent">
                         <Border x:Name="Track" CornerRadius="12" Background="#E2E2E7" />
                         <Border x:Name="On" CornerRadius="12" Background="#34C759" Opacity="0" />
-                        <Ellipse x:Name="Shadow" Width="22" Height="22" Fill="#14000000" HorizontalAlignment="Left" Margin="1,1.5,0,0" />
-                        <Ellipse x:Name="Thumb" Width="20" Height="20" Fill="White" Stroke="#0F000000" StrokeThickness="0.5" HorizontalAlignment="Left" Margin="2,0,0,0" />
+                        <Ellipse x:Name="Shadow" Width="22" Height="22" Fill="#14000000" HorizontalAlignment="Left" Margin="1,1.5,0,0" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform x:Name="ShadowStretch" ScaleX="1" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Ellipse x:Name="Thumb" Width="20" Height="20" Fill="White" Stroke="#0F000000" StrokeThickness="0.5" HorizontalAlignment="Left" Margin="2,0,0,0" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform x:Name="ThumbStretch" ScaleX="1" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <ThicknessAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Margin" To="18,0,0,0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
-                                        <ThicknessAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Margin" To="17,1.5,0,0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
+                                        <ThicknessAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Margin" To="18,0,0,0" Duration="0:0:0.26" EasingFunction="{StaticResource SpringOut}" />
+                                        <ThicknessAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Margin" To="17,1.5,0,0" Duration="0:0:0.26" EasingFunction="{StaticResource SpringOut}" />
                                         <DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2" />
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -950,8 +968,8 @@
                             <Trigger.ExitActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <ThicknessAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Margin" To="2,0,0,0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
-                                        <ThicknessAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Margin" To="1,1.5,0,0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
+                                        <ThicknessAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Margin" To="2,0,0,0" Duration="0:0:0.26" EasingFunction="{StaticResource SpringOut}" />
+                                        <ThicknessAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Margin" To="1,1.5,0,0" Duration="0:0:0.26" EasingFunction="{StaticResource SpringOut}" />
                                         <DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -959,6 +977,24 @@
                             <Setter TargetName="Thumb" Property="Margin" Value="18,0,0,0" />
                             <Setter TargetName="Shadow" Property="Margin" Value="17,1.5,0,0" />
                             <Setter TargetName="On" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbStretch" Storyboard.TargetProperty="ScaleX" To="1.2" Duration="0:0:0.12" EasingFunction="{StaticResource EaseOut}" />
+                                        <DoubleAnimation Storyboard.TargetName="ShadowStretch" Storyboard.TargetProperty="ScaleX" To="1.18" Duration="0:0:0.12" EasingFunction="{StaticResource EaseOut}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbStretch" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
+                                        <DoubleAnimation Storyboard.TargetName="ShadowStretch" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.45" />

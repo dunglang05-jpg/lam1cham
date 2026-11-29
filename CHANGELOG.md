@@ -12,6 +12,13 @@ Ghi theo bản ứng dụng, chia theo mô-đun (xem `docs/decisions/QD-002-Cau-
   - dòng chú thích "Xong …, đang chạy …, chờ …";
   - tác vụ đang chạy có báo phần trăm (tải, cài phần mềm) hiện thêm thanh nhỏ dưới tên.
   Chỉ đổi cách hiển thị, số liệu lấy từ tiến độ tác vụ có sẵn.
+- Hiệu ứng mượt hơn (PO yêu cầu 30/11/2026):
+  - thanh bên: khối nền xanh trượt tới mục vừa chọn;
+  - công tắc: trượt có độ nảy nhẹ, núm dãn ra khi nhấn giữ;
+  - mọi thanh tiến trình / dung lượng chạy mượt tới giá trị mới thay vì nhảy;
+  - thẻ phần mềm (khi đổi nhóm) và dòng tác vụ trong hộp tiến độ hiện ra lần lượt;
+  - dải sáng trên thanh tiến trình chỉ chạy khi thanh đang hiện (đỡ tốn CPU khi ẩn);
+  - tắt "Hiệu ứng động" trong Windows thì các hiệu ứng thanh, thẻ, thanh bên bỏ qua.
 
 ## 1.2.0 — 29/11/2026
 

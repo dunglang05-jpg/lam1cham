@@ -61,7 +61,7 @@
                         </Border>
                         <TextBlock Text="Danh sách kiểm tra" FontSize="13" FontWeight="ExtraBold" VerticalAlignment="Center" />
                     </DockPanel>
-                    <ProgressBar Style="{StaticResource MeterBar}" Height="7" Value="{Binding PassPercent, Mode=OneWay}" />
+                    <ProgressBar Style="{StaticResource MeterBar}" Height="7" c:Motion.Value="{Binding PassPercent, Mode=OneWay}" />
 
                     <TextBlock Text="HỆ THỐNG" Style="{StaticResource MiniLabel}" />
                     <ItemsControl ItemsSource="{Binding SystemChecks}" ItemTemplate="{StaticResource CheckRow}" Focusable="False" />
