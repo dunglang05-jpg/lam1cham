@@ -2,6 +2,11 @@
 
 Ghi theo bản ứng dụng, chia theo mô-đun (xem `docs/decisions/QD-002-Cau-Truc-Mo-Dun-Va-Cap-Nhat.md`).
 
+## 1.2.1 — 30/11/2026
+
+**Khung ứng dụng (`shell`) 0.13.1**
+- Thanh tiến trình và thanh dung lượng ổ đĩa bo tròn hai đầu đúng tỉ lệ. Trước đây bán kính bo cố định quá lớn nên hai đầu thanh bị nhọn (PO báo ở trang Ổ đĩa). Giữ nguyên kiểu, màu và kích thước.
+
 ## 1.2.0 — 29/11/2026
 
 Giao diện mới kiểu macOS theo yêu cầu PO: đẹp và thao tác mượt hơn. **Không thêm, không bớt tính năng.** Giữ nút cửa sổ Windows bên phải, chỉ nền sáng.

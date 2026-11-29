@@ -102,6 +102,7 @@
     <Duration x:Key="FastDuration">0:0:0.14</Duration>
 
     <conv:IconConverter x:Key="ThemeIcon" />
+    <conv:PillRadiusConverter x:Key="PillRadius" />
 
     <!--
         QUAN TRỌNG: trong file này, một tài nguyên chỉ được dùng {StaticResource} tới tài nguyên khai báo PHÍA TRÊN nó
@@ -848,22 +849,23 @@
     </Style>
 
     <!--
-        Thanh tiến trình kiểu macOS: rãnh xám bo tròn, phần đã chạy là dải xanh gradient bo tròn hai đầu.
+        Thanh tiến trình kiểu macOS: rãnh xám bo tròn, phần đã chạy là dải xanh gradient bo tròn hai đầu
+        (bán kính = nửa cạnh ngắn, tính theo kích thước thật; không dùng số lớn cố định vì WPF sẽ vẽ đầu nhọn).
         ThinProgress (tiến độ tác vụ) có dải sáng lướt qua để thấy rõ "đang chạy".
     -->
     <ControlTemplate x:Key="PillProgressTemplate" TargetType="ProgressBar">
         <Grid SnapsToDevicePixels="True">
-            <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="99" />
-            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="99" />
+            <Border x:Name="PART_Track" Background="{TemplateBinding Background}"><Border.CornerRadius><MultiBinding Converter="{StaticResource PillRadius}"><Binding Path="ActualWidth" RelativeSource="{RelativeSource Self}" /><Binding Path="ActualHeight" RelativeSource="{RelativeSource Self}" /></MultiBinding></Border.CornerRadius></Border>
+            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}"><Border.CornerRadius><MultiBinding Converter="{StaticResource PillRadius}"><Binding Path="ActualWidth" RelativeSource="{RelativeSource Self}" /><Binding Path="ActualHeight" RelativeSource="{RelativeSource Self}" /></MultiBinding></Border.CornerRadius></Border>
         </Grid>
     </ControlTemplate>
 
     <ControlTemplate x:Key="ShimmerProgressTemplate" TargetType="ProgressBar">
         <Grid SnapsToDevicePixels="True">
-            <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="99" />
+            <Border x:Name="PART_Track" Background="{TemplateBinding Background}"><Border.CornerRadius><MultiBinding Converter="{StaticResource PillRadius}"><Binding Path="ActualWidth" RelativeSource="{RelativeSource Self}" /><Binding Path="ActualHeight" RelativeSource="{RelativeSource Self}" /></MultiBinding></Border.CornerRadius></Border>
             <Grid x:Name="PART_Indicator" HorizontalAlignment="Left">
-                <Border Background="{TemplateBinding Foreground}" CornerRadius="99" />
-                <Border x:Name="Shine" CornerRadius="99">
+                <Border Background="{TemplateBinding Foreground}"><Border.CornerRadius><MultiBinding Converter="{StaticResource PillRadius}"><Binding Path="ActualWidth" RelativeSource="{RelativeSource Self}" /><Binding Path="ActualHeight" RelativeSource="{RelativeSource Self}" /></MultiBinding></Border.CornerRadius></Border>
+                <Border x:Name="Shine"><Border.CornerRadius><MultiBinding Converter="{StaticResource PillRadius}"><Binding Path="ActualWidth" RelativeSource="{RelativeSource Self}" /><Binding Path="ActualHeight" RelativeSource="{RelativeSource Self}" /></MultiBinding></Border.CornerRadius>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
                             <LinearGradientBrush.RelativeTransform>

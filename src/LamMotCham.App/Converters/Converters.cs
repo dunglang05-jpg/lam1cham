@@ -86,6 +86,24 @@ public sealed class IconConverter : IValueConverter
         throw new NotSupportedException();
 }
 
+/// <summary>
+/// Bo tròn hai đầu đúng tỉ lệ cho thanh tiến trình: bán kính = một nửa cạnh ngắn (ActualWidth, ActualHeight).
+/// Bán kính quá lớn (vd. 99 trên thanh cao 8 px) làm WPF vẽ hai đầu nhọn như hạt đậu.
+/// </summary>
+public sealed class PillRadiusConverter : IMultiValueConverter
+{
+    public object Convert(object[] values, Type targetType, object? parameter, CultureInfo culture)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        var w = values.Length > 0 && values[0] is double a && !double.IsNaN(a) ? a : 0;
+        var h = values.Length > 1 && values[1] is double b && !double.IsNaN(b) ? b : 0;
+        return new CornerRadius(Math.Max(0, Math.Min(w, h) / 2));
+    }
+
+    public object[] ConvertBack(object value, Type[] targetTypes, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
 /// <summary>Khóa icon → nền màu của ô icon (squircle) trên thanh bên.</summary>
 public sealed class IconColorConverter : IValueConverter
 {
