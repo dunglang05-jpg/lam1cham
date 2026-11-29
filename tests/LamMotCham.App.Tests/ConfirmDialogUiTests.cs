@@ -33,10 +33,9 @@ public class ConfirmDialogUiTests
         app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         _stage = "đã nạp giao diện ứng dụng";
 
-        // Icon dạng "pack://application:,,," trỏ vào trình chạy test chứ không phải LamMotCham.exe, nên thay bộ nạp icon
-        // bằng bộ rỗng. Ô đồng ý, nút bấm, binding và giao diện hộp thoại giữ nguyên như ứng dụng.
-        app.Resources["Icon"] = new NoIcon();
-        app.Resources["LogoOrIcon"] = new NoIcon();
+        // Icon là vector (không cần tệp trong gói) nên dùng bộ nạp thật. Logo ứng dụng là ảnh "pack://application:,,,"
+        // trỏ vào trình chạy test chứ không phải LamMotCham.exe, nên ô logo dùng icon theo danh mục.
+        app.Resources["LogoOrIcon"] = new IconOnly();
         try
         {
             // Hộp "Xác nhận cài đặt" (trang Phần mềm thiết yếu).
@@ -108,14 +107,11 @@ public class ConfirmDialogUiTests
         }
     }
 
-    /// <summary>Bộ nạp icon rỗng, dùng được cho cả binding đơn ("Icon") lẫn MultiBinding ("LogoOrIcon").</summary>
-    internal sealed class NoIcon : System.Windows.Data.IValueConverter, System.Windows.Data.IMultiValueConverter
+    /// <summary>Thay LogoOrIcon trong test: luôn dùng icon vector theo danh mục ([1] IconKey).</summary>
+    internal sealed class IconOnly : System.Windows.Data.IMultiValueConverter
     {
-        public object? Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => null;
-
-        public object? ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => null;
-
-        public object? Convert(object[] values, Type targetType, object parameter, System.Globalization.CultureInfo culture) => null;
+        public object? Convert(object[] values, Type targetType, object parameter, System.Globalization.CultureInfo culture) =>
+            LamMotCham.App.Converters.IconConverter.Get(values.Length > 1 ? values[1] as string : null);
 
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, System.Globalization.CultureInfo culture) => [];
     }

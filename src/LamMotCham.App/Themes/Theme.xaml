@@ -93,7 +93,7 @@
     <SolidColorBrush x:Key="TileRoseBrush" Color="#FFEBEF" />
 
     <!-- Inter nhúng trong ứng dụng (Assets/Fonts, OFL). Thiếu thì lùi về Segoe UI. -->
-    <FontFamily x:Key="UiFont">/Assets/Fonts/#Inter, Segoe UI, Arial</FontFamily>
+    <FontFamily x:Key="UiFont">/LamMotCham;component/Assets/Fonts/#Inter, Segoe UI, Arial</FontFamily>
     <FontFamily x:Key="GlyphFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
     <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
 
@@ -446,6 +446,7 @@
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
+                            <Setter TargetName="Active" Property="Opacity" Value="1" />
                             <Setter Property="Foreground" Value="White" />
                             <Setter Property="FontWeight" Value="SemiBold" />
                         </Trigger>
@@ -535,6 +536,7 @@
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
+                            <Setter TargetName="Halo" Property="Opacity" Value="1" />
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimarySoftBrush}" />
                             <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
                         </Trigger>
@@ -581,6 +583,7 @@
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
+                            <Setter TargetName="Active" Property="Opacity" Value="1" />
                             <Setter Property="Foreground" Value="White" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -660,6 +663,8 @@
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
+                            <Setter TargetName="Fill" Property="Opacity" Value="1" />
+                            <Setter TargetName="Mark" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
@@ -926,24 +931,16 @@
                     <Grid x:Name="Root" Width="40" Height="24" Background="Transparent">
                         <Border x:Name="Track" CornerRadius="12" Background="#E2E2E7" />
                         <Border x:Name="On" CornerRadius="12" Background="#34C759" Opacity="0" />
-                        <Ellipse Width="22" Height="22" Fill="#14000000" HorizontalAlignment="Left" Margin="1,1.5,0,0">
-                            <Ellipse.RenderTransform>
-                                <TranslateTransform x:Name="ShadowMove" X="0" />
-                            </Ellipse.RenderTransform>
-                        </Ellipse>
-                        <Ellipse Width="20" Height="20" Fill="White" Stroke="#0F000000" StrokeThickness="0.5" HorizontalAlignment="Left" Margin="2,0,0,0">
-                            <Ellipse.RenderTransform>
-                                <TranslateTransform x:Name="ThumbMove" X="0" />
-                            </Ellipse.RenderTransform>
-                        </Ellipse>
+                        <Ellipse x:Name="Shadow" Width="22" Height="22" Fill="#14000000" HorizontalAlignment="Left" Margin="1,1.5,0,0" />
+                        <Ellipse x:Name="Thumb" Width="20" Height="20" Fill="White" Stroke="#0F000000" StrokeThickness="0.5" HorizontalAlignment="Left" Margin="2,0,0,0" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="ThumbMove" Storyboard.TargetProperty="X" To="16" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
-                                        <DoubleAnimation Storyboard.TargetName="ShadowMove" Storyboard.TargetProperty="X" To="16" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
+                                        <ThicknessAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Margin" To="18,0,0,0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
+                                        <ThicknessAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Margin" To="17,1.5,0,0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
                                         <DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2" />
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -951,12 +948,15 @@
                             <Trigger.ExitActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="ThumbMove" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
-                                        <DoubleAnimation Storyboard.TargetName="ShadowMove" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
+                                        <ThicknessAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Margin" To="2,0,0,0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
+                                        <ThicknessAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Margin" To="1,1.5,0,0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
                                         <DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
+                            <Setter TargetName="Thumb" Property="Margin" Value="18,0,0,0" />
+                            <Setter TargetName="Shadow" Property="Margin" Value="17,1.5,0,0" />
+                            <Setter TargetName="On" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.45" />
