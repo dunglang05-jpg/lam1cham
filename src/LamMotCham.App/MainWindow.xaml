@@ -38,51 +38,55 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- THANH BÊN (navy) -->
-        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}">
-            <DockPanel Margin="13,21,13,14">
+        <!-- THANH BÊN sáng kiểu macOS (source list) -->
+        <Border Grid.Column="0" Background="{StaticResource SourceListBrush}" BorderBrush="{StaticResource SourceListLineBrush}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="12,18,12,12">
                 <!-- Thương hiệu -->
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,22">
-                    <Image Source="pack://application:,,,/Assets/logo.png" Width="39" Height="39" Style="{StaticResource IconImage}" />
+                    <Image Source="pack://application:,,,/Assets/logo.png" Width="36" Height="36" Style="{StaticResource IconImage}" />
                     <StackPanel Margin="10,0,0,0" VerticalAlignment="Center"
                                 Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}, ConverterParameter=invert}">
-                        <TextBlock Text="Làm 1 Chạm" FontSize="17" FontWeight="ExtraBold" Foreground="White" />
-                        <TextBlock Text="Một chạm – Sẵn sàng sử dụng" FontSize="11" Foreground="#ADC8EF" Margin="0,1,0,0" />
+                        <TextBlock Text="Làm 1 Chạm" FontSize="16" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" />
+                        <TextBlock Text="Một chạm – Sẵn sàng sử dụng" FontSize="11" Foreground="{StaticResource Text2Brush}" Margin="0,1,0,0" />
                     </StackPanel>
                 </StackPanel>
 
                 <!-- Hệ thống: log, báo cáo, trợ giúp, phiên bản -->
                 <StackPanel DockPanel.Dock="Bottom">
-                    <TextBlock Text="HỆ THỐNG" FontSize="10" FontWeight="ExtraBold" Foreground="{StaticResource NavLabelBrush}" Margin="12,12,0,6"
+                    <TextBlock Text="Hệ thống" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource SourceListLabelBrush}" Margin="10,12,0,4"
                                Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}, ConverterParameter=invert}" />
                     <Button Style="{StaticResource SideButton}" Command="{Binding OpenLogsCommand}" ToolTip="Mở thư mục log" AutomationProperties.Name="Mở log">
                         <StackPanel Orientation="Horizontal">
-                            <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=history}" Width="18" Height="18" Style="{StaticResource IconImage}" Margin="0,0,11,0" />
+                            <Border Width="24" Height="24" CornerRadius="6" Background="{Binding Source=history, Converter={StaticResource IconColor}}" Margin="0,0,10,0">
+                                <Image Source="{Binding Source=history, Converter={StaticResource Icon}, ConverterParameter=white}" Width="14" Height="14" Style="{StaticResource IconImage}" />
+                            </Border>
                             <TextBlock Text="Nhật ký (log)" VerticalAlignment="Center"
                                        Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}, ConverterParameter=invert}" />
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource SideButton}" Command="{Binding OpenReportsCommand}" ToolTip="Mở thư mục báo cáo" AutomationProperties.Name="Mở báo cáo">
                         <StackPanel Orientation="Horizontal">
-                            <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=report}" Width="18" Height="18" Style="{StaticResource IconImage}" Margin="0,0,11,0" />
+                            <Border Width="24" Height="24" CornerRadius="6" Background="{Binding Source=report, Converter={StaticResource IconColor}}" Margin="0,0,10,0">
+                                <Image Source="{Binding Source=report, Converter={StaticResource Icon}, ConverterParameter=white}" Width="14" Height="14" Style="{StaticResource IconImage}" />
+                            </Border>
                             <TextBlock Text="Báo cáo" VerticalAlignment="Center"
                                        Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}, ConverterParameter=invert}" />
                         </StackPanel>
                     </Button>
-                    <Border Margin="5,12,5,10" Padding="13" CornerRadius="12" Background="#0CFFFFFF" BorderBrush="#17FFFFFF" BorderThickness="1"
+                    <Border Margin="2,12,2,10" Padding="13" CornerRadius="12" Background="#B3FFFFFF" BorderBrush="#E0E0E5" BorderThickness="1"
                             Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}, ConverterParameter=invert}">
                         <StackPanel>
-                            <TextBlock Text="Cần hỗ trợ?" FontSize="12" FontWeight="Bold" Foreground="White" />
-                            <TextBlock Text="Quy trình, trạng thái và nguyên tắc an toàn." FontSize="11" Foreground="#9FB7DA" TextWrapping="Wrap" Margin="0,4,0,9" />
+                            <TextBlock Text="Cần hỗ trợ?" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+                            <TextBlock Text="Quy trình, trạng thái và nguyên tắc an toàn." FontSize="11" Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" Margin="0,4,0,9" />
                             <Button Command="{Binding HelpCommand}" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}" AutomationProperties.Name="Mở trợ giúp">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
-                                        <Border x:Name="Bd" Background="#13FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" CornerRadius="7" Padding="9,7">
-                                            <TextBlock Text="Mở trợ giúp" FontSize="11" Foreground="White" HorizontalAlignment="Center" />
+                                        <Border x:Name="Bd" Background="White" BorderBrush="#D9D9DE" BorderThickness="1" CornerRadius="7" Padding="9,6">
+                                            <TextBlock Text="Mở trợ giúp" FontSize="12" FontWeight="Medium" Foreground="{StaticResource PrimaryTextBrush}" HorizontalAlignment="Center" />
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Bd" Property="Background" Value="#26FFFFFF" />
+                                                <Setter TargetName="Bd" Property="Background" Value="#F2F2F5" />
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -91,29 +95,37 @@
                         </StackPanel>
                     </Border>
                     <!-- Mô-đun "account": người đang đăng nhập + đăng xuất (phiên chỉ trong lần chạy này) -->
-                    <DockPanel Margin="12,2,6,4" ToolTip="{Binding AccountRoleText}"
+                    <DockPanel Margin="8,2,6,4" ToolTip="{Binding AccountRoleText}"
                                Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}, ConverterParameter=invert}">
-                        <Border Width="30" Height="30" CornerRadius="15" Background="#1FFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1">
-                            <TextBlock Text="{Binding AccountInitial}" FontSize="12" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border Width="30" Height="30" CornerRadius="15">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#A2A2A8" Offset="0" />
+                                    <GradientStop Color="#7C7C82" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <TextBlock Text="{Binding AccountInitial}" FontSize="12" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding AccountName}" FontSize="12" FontWeight="Bold" Foreground="White" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{Binding AccountRoleText}" FontSize="10" Foreground="#9FB7DA" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding AccountName}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding AccountRoleText}" FontSize="11" Foreground="{StaticResource Text2Brush}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </DockPanel>
                     <Button Style="{StaticResource SideButton}" Command="{Binding SignOutCommand}" ToolTip="Đăng xuất" AutomationProperties.Name="Đăng xuất" Margin="0,0,0,8">
                         <StackPanel Orientation="Horizontal">
-                            <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=user}" Width="18" Height="18" Style="{StaticResource IconImage}" Margin="0,0,11,0" />
+                            <Border Width="24" Height="24" CornerRadius="6" Background="{Binding Source=user, Converter={StaticResource IconColor}}" Margin="0,0,10,0">
+                                <Image Source="{Binding Source=user, Converter={StaticResource Icon}, ConverterParameter=white}" Width="14" Height="14" Style="{StaticResource IconImage}" />
+                            </Border>
                             <TextBlock Text="Đăng xuất" VerticalAlignment="Center"
                                        Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}, ConverterParameter=invert}" />
                         </StackPanel>
                     </Button>
-                    <TextBlock Text="{Binding AppVersion}" FontSize="10" Foreground="{StaticResource NavLabelBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding AppVersion}" FontSize="11" Foreground="{StaticResource SourceListLabelBrush}" HorizontalAlignment="Center" />
                 </StackPanel>
 
                 <!-- Mô-đun -->
                 <StackPanel>
-                    <TextBlock Text="KHÔNG GIAN LÀM VIỆC" FontSize="10" FontWeight="ExtraBold" Foreground="{StaticResource NavLabelBrush}" Margin="12,0,0,6"
+                    <TextBlock Text="Không gian làm việc" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource SourceListLabelBrush}" Margin="10,0,0,4"
                                Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}, ConverterParameter=invert}" />
                     <ItemsControl ItemsSource="{Binding Nav}" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="Mô-đun">
                         <ItemsControl.ItemTemplate>
@@ -121,7 +133,9 @@
                                 <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                              AutomationProperties.Name="{Binding Label}" ToolTip="{Binding Label}">
                                     <StackPanel Orientation="Horizontal">
-                                        <Image Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="18" Height="18" Style="{StaticResource IconImage}" Margin="0,0,11,0" />
+                                        <Border Width="24" Height="24" CornerRadius="6" Background="{Binding IconKey, Converter={StaticResource IconColor}}" Margin="0,0,10,0">
+                                <Image Source="{Binding IconKey, Converter={StaticResource Icon}, ConverterParameter=white}" Width="14" Height="14" Style="{StaticResource IconImage}" />
+                            </Border>
                                         <TextBlock Text="{Binding Label}" VerticalAlignment="Center"
                                                    Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}, ConverterParameter=invert}" />
                                     </StackPanel>
@@ -142,19 +156,19 @@
             </Grid.RowDefinitions>
 
             <!-- Thanh trên: đường dẫn trang, tìm tính năng, quyền -->
-            <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="25,0">
+            <Border Grid.Row="0" Background="{StaticResource ToolbarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="24,0">
                 <DockPanel LastChildFill="False">
                     <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource Text2Brush}">
-                        <Run Text="Không gian làm việc" /><Run Text="   /   " /><Run Text="{Binding CurrentPageTitle, Mode=OneWay}" FontWeight="Bold" Foreground="{StaticResource TextBrush}" />
+                        <Run Text="Không gian làm việc" /><Run Text="   ›   " /><Run Text="{Binding CurrentPageTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
                     </TextBlock>
 
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                         <!-- Tìm tính năng: gõ, rồi bấm kết quả hoặc Enter để mở trang -->
                         <Grid Width="250">
-                            <Border x:Name="SearchBox" Background="#F8FAFF" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="9" Height="36">
+                            <Border x:Name="SearchBox" Background="{StaticResource SearchFieldBrush}" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8" Height="32">
                                 <Grid>
-                                    <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=search}" Width="15" Height="15" Style="{StaticResource IconImage}"
-                                           HorizontalAlignment="Left" Margin="11,0,0,0" />
+                                    <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=search}" Width="14" Height="14" Style="{StaticResource IconImage}"
+                                           HorizontalAlignment="Left" Margin="10,0,0,0" />
                                     <TextBlock Text="Tìm tính năng..." FontSize="12" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center" Margin="34,0,0,0" IsHitTestVisible="False"
                                                Visibility="{Binding SearchText, Converter={StaticResource NotEmpty}, ConverterParameter=invert}" />
                                     <TextBox x:Name="SearchInput" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" FontSize="12" Margin="32,0,8,0" MinHeight="0"
@@ -172,9 +186,9 @@
                             </Border>
                             <Popup PlacementTarget="{Binding ElementName=SearchBox}" Placement="Bottom" VerticalOffset="6" AllowsTransparency="True" StaysOpen="True"
                                    IsOpen="{Binding SearchOpen, Mode=OneWay}">
-                                <Border Width="320" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="6" Margin="0,0,12,12">
+                                <Border Width="320" Background="#F9F9FB" BorderBrush="#D9D9DE" BorderThickness="1" CornerRadius="10" Padding="6" Margin="0,0,12,12">
                                     <Border.Effect>
-                                        <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.16" Color="#18345C" />
+                                        <DropShadowEffect BlurRadius="22" ShadowDepth="5" Opacity="0.14" Color="#000000" />
                                     </Border.Effect>
                                     <StackPanel>
                                         <ItemsControl ItemsSource="{Binding SearchHits}">
@@ -184,7 +198,7 @@
                                                             Cursor="Hand" HorizontalContentAlignment="Stretch">
                                                         <Button.Template>
                                                             <ControlTemplate TargetType="Button">
-                                                                <Border x:Name="Bd" Background="Transparent" CornerRadius="7" Padding="10,7">
+                                                                <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="10,7">
                                                                     <ContentPresenter />
                                                                 </Border>
                                                                 <ControlTemplate.Triggers>
@@ -219,17 +233,31 @@
 
             <!-- Nội dung mô-đun -->
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-                <ContentControl x:Name="PageHost" Content="{Binding CurrentPageViewModel}" Margin="20" Focusable="False" />
+                <ContentControl x:Name="PageHost" Content="{Binding CurrentPageViewModel, NotifyOnTargetUpdated=True}" Margin="22,20" Focusable="False">
+                    <ContentControl.RenderTransform>
+                        <TranslateTransform x:Name="PageSlide" />
+                    </ContentControl.RenderTransform>
+                    <ContentControl.Triggers>
+                        <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
+                                    <DoubleAnimation Storyboard.TargetName="PageSlide" Storyboard.TargetProperty="Y" From="10" To="0" Duration="0:0:0.24" EasingFunction="{StaticResource EaseOut}" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </ContentControl.Triggers>
+                </ContentControl>
             </ScrollViewer>
 
             <!-- Chân trang -->
-            <Border x:Name="Footer" Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="#E6EDF6" BorderThickness="0,1,0,0" Padding="25,9">
+            <Border x:Name="Footer" Grid.Row="2" Background="{StaticResource ToolbarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="24,8">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                         <Ellipse Width="7" Height="7" Fill="{StaticResource SuccessBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                        <TextBlock Text="Chạy trực tiếp – Không cần cài đặt" FontSize="11" Foreground="#8491A4" />
+                        <TextBlock Text="Chạy trực tiếp – Không cần cài đặt" FontSize="11" Foreground="{StaticResource Text2Brush}" />
                     </StackPanel>
-                    <TextBlock FontSize="11" Foreground="#8491A4">
+                    <TextBlock FontSize="11" Foreground="{StaticResource Text2Brush}">
                         <Run Text="© 2026 Làm 1 Chạm" /><Run Text="  ·  " /><Run Text="{Binding AppVersion, Mode=OneWay}" />
                     </TextBlock>
                 </DockPanel>
@@ -241,15 +269,39 @@
 
         <!-- HỘP THOẠI (nằm trên cùng, kể cả khi đang chạy) -->
         <Grid Grid.ColumnSpan="2" Background="{StaticResource OverlayBrush}" Visibility="{Binding HasDialog, Converter={StaticResource Vis}}">
-            <Border MaxWidth="600" Margin="24" Background="{StaticResource SurfaceBrush}" CornerRadius="16" Padding="24"
-                    HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="40" ShadowDepth="8" Opacity="0.25" Color="#101828" />
-                </Border.Effect>
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ContentControl Content="{Binding Dialog}" Focusable="False" />
-                </ScrollViewer>
-            </Border>
+            <Grid MaxWidth="600" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                <Grid.RenderTransform>
+                    <ScaleTransform />
+                </Grid.RenderTransform>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasDialog}" Value="True">
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.18" />
+                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="0.96" To="1" Duration="0:0:0.22" EasingFunction="{StaticResource EaseOut}" />
+                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.96" To="1" Duration="0:0:0.22" EasingFunction="{StaticResource EaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <!-- Bóng ở lớp riêng phía sau: nội dung cuộn không phải vẽ lại hiệu ứng -->
+                <Border Background="{StaticResource SurfaceBrush}" CornerRadius="16">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="40" ShadowDepth="10" Opacity="0.22" Color="#000000" />
+                    </Border.Effect>
+                </Border>
+                <Border Background="{StaticResource SurfaceBrush}" BorderBrush="#E0E0E5" BorderThickness="1" CornerRadius="16" Padding="24">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ContentControl Content="{Binding Dialog}" Focusable="False" />
+                    </ScrollViewer>
+                </Border>
+            </Grid>
         </Grid>
 
         <!-- MÀN HÌNH KHỞI ĐỘNG: các bước nạp thật (cấu hình, pin, mạng, WinGet) -->
@@ -257,7 +309,7 @@
             <Border MaxWidth="520" Margin="24" Background="{StaticResource SurfaceBrush}" CornerRadius="16" Padding="32,28"
                     HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Đang khởi động">
                 <Border.Effect>
-                    <DropShadowEffect BlurRadius="40" ShadowDepth="6" Opacity="0.14" Color="#10213F" />
+                    <DropShadowEffect BlurRadius="40" ShadowDepth="8" Opacity="0.12" Color="#000000" />
                 </Border.Effect>
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
@@ -266,7 +318,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="Làm 1 Chạm" FontSize="24" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" />
                                 <Border Margin="10,0,0,0" Padding="7,1" CornerRadius="6" Background="{StaticResource PrimaryTintBrush}" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding AppVersion}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" />
+                                    <TextBlock Text="{Binding AppVersion}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource PrimaryBrush}" />
                                 </Border>
                             </StackPanel>
                             <TextBlock Text="Một chạm – Sẵn sàng sử dụng" FontSize="13" Foreground="{StaticResource Text2Brush}" />

@@ -5,11 +5,15 @@
              xmlns:c="clr-namespace:LamMotCham.App.Controls">
     <!-- DataContext: MainViewModel. Đang chạy: tiến độ + tài nguyên. Xong: kết quả + báo cáo. -->
     <Grid Background="{StaticResource OverlayBrush}">
-        <Border MaxWidth="640" Margin="24" Background="{StaticResource SurfaceBrush}" CornerRadius="16" Padding="26,24"
-                HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Tiến độ thực hiện">
+        <Grid MaxWidth="640" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <!-- Bóng ở lớp riêng: thanh tiến trình động và nhật ký cuộn không kéo theo việc vẽ lại hiệu ứng -->
+        <Border Background="{StaticResource SurfaceBrush}" CornerRadius="16">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="48" ShadowDepth="10" Opacity="0.28" Color="#10213F" />
+                <DropShadowEffect BlurRadius="48" ShadowDepth="12" Opacity="0.22" Color="#000000" />
             </Border.Effect>
+        </Border>
+        <Border Background="{StaticResource SurfaceBrush}" BorderBrush="#E0E0E5" BorderThickness="1" CornerRadius="16" Padding="26,24"
+                AutomationProperties.Name="Tiến độ thực hiện">
             <DockPanel>
                 <!-- Đầu hộp -->
                 <StackPanel DockPanel.Dock="Top">
@@ -168,7 +172,7 @@
                 <!-- Nhật ký -->
                 <TextBox DockPanel.Dock="Bottom" Text="{Binding LogText, Mode=OneWay}" IsReadOnly="True" Margin="0,14,0,0" Height="150" MinHeight="0"
                          VerticalContentAlignment="Top" Padding="10,8" TextWrapping="NoWrap"
-                         FontFamily="{StaticResource MonoFont}" FontSize="12" Background="#F2F4F7"
+                         FontFamily="{StaticResource MonoFont}" FontSize="12" Background="#F5F5F7"
                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
                          Visibility="{Binding LogOpen, Converter={StaticResource Vis}}" AutomationProperties.Name="Nhật ký" />
 
@@ -211,5 +215,6 @@
                 </Border>
             </DockPanel>
         </Border>
+        </Grid>
     </Grid>
 </UserControl>

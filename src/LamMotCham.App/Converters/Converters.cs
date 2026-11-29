@@ -3,96 +3,112 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 
 namespace LamMotCham.App.Converters;
 
-/// <summary>Khóa icon (giống bản thiết kế) → ảnh Fluent màu đóng gói trong ứng dụng.</summary>
+/// <summary>
+/// Khóa icon (giống bản thiết kế) → icon vector nét mảnh kiểu macOS (Lucide, xem IconGlyphs.cs).
+/// Vector nên sắc nét ở mọi DPI; ảnh được Freeze và dùng chung (cache) nên không tốn RAM khi cuộn.
+/// Tham số "white" (khi khóa lấy từ Binding) → glyph trắng, dùng trên ô màu ở thanh bên.
+/// </summary>
 public sealed class IconConverter : IValueConverter
 {
-    private static readonly Dictionary<string, string> Files = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["home"] = "home",
-        ["gear"] = "settings",
-        ["download"] = "apps",
-        ["disk"] = "database",
-        ["sparkle"] = "wrench_screwdriver",
-        ["clipboard"] = "clipboard_task",
-        ["laptop"] = "laptop",
-        ["listcheck"] = "text_bullet_list_square",
-        ["clock"] = "history",
-        ["globe"] = "globe",
-        ["doc"] = "document_text",
-        ["keyboard"] = "text_edit_style",
-        ["archive"] = "document_folder",
-        ["play"] = "headphones",
-        ["grid"] = "document_edit",
-        ["chat"] = "chat",
-        ["video"] = "video",
-        ["refresh"] = "arrow_sync",
-        ["monitor"] = "paint_brush",
-        ["lock"] = "lock_shield",
-        ["bolt"] = "arrow_trending_lines",
-        ["wifi"] = "wifi",
-        ["bluetooth"] = "phone_laptop",
-        ["speaker"] = "headphones",
-        ["mic"] = "mic",
-        ["camera"] = "camera",
-        ["touchpad"] = "laptop",
-        ["plug"] = "link",
-        ["badge"] = "certificate",
-        ["chip"] = "puzzle_piece",
-        ["cpu"] = "gauge",
-        ["battery"] = "gauge",
-        ["shield"] = "shield_checkmark",
-        ["user"] = "person",
-        ["pie"] = "data_pie",
-        ["trash"] = "dismiss_circle",
-        ["broom"] = "drafts",
-        ["report"] = "data_bar_vertical_ascending",
-        ["folder"] = "document_folder",
-        ["terminal"] = "code",
-        ["store"] = "building_store",
-        ["search"] = "search_sparkle",
-        ["list"] = "list_bar",
-        ["eye"] = "content_view",
-        ["xcircle"] = "error_circle",
-        ["check"] = "checkmark_circle",
-        ["alert"] = "warning",
-        ["info"] = "lightbulb",
-        ["memory"] = "data_area",
-        ["external"] = "link",
-        ["power"] = "arrow_sync",
-        ["puzzle"] = "puzzle_piece",
-        ["history"] = "history",
-    };
-
+    private const string Fallback = "check";
     private static readonly Dictionary<string, ImageSource> Cache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly object Gate = new();
 
-    public static ImageSource? Get(string? key)
+    public static ImageSource? Get(string? key) => Get(key, white: false);
+
+    public static ImageSource Get(string? key, bool white)
     {
-        if (string.IsNullOrEmpty(key) || !Files.TryGetValue(key, out var file))
+        var glyph = Resolve(ref key);
+        var cacheKey = white ? key + "|w" : key!;
+        lock (Gate)
         {
-            file = "checkmark_circle";
-        }
+            if (Cache.TryGetValue(cacheKey, out var cached))
+            {
+                return cached;
+            }
 
-        if (Cache.TryGetValue(file, out var cached))
-        {
-            return cached;
-        }
+            var color = white ? Colors.White : (Color)ColorConverter.ConvertFromString(glyph.Color);
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            var pen = new Pen(brush, 2)
+            {
+                StartLineCap = PenLineCap.Round,
+                EndLineCap = PenLineCap.Round,
+                LineJoin = PenLineJoin.Round,
+            };
+            pen.Freeze();
+            var geometry = Geometry.Parse(glyph.Data);
+            geometry.Freeze();
 
-        var image = new BitmapImage();
-        image.BeginInit();
-        image.UriSource = new Uri($"pack://application:,,,/Assets/Icons/png/{file}.png", UriKind.Absolute);
-        image.CacheOption = BitmapCacheOption.OnLoad;
-        image.EndInit();
-        image.Freeze();
-        Cache[file] = image;
-        return image;
+            // Khung trong suốt 24×24 giữ đúng lưới gốc (icon không bị phóng theo đường bao).
+            var frame = new RectangleGeometry(new Rect(0, 0, 24, 24));
+            frame.Freeze();
+            var group = new DrawingGroup();
+            group.Children.Add(new GeometryDrawing(Brushes.Transparent, null, frame));
+            group.Children.Add(new GeometryDrawing(null, pen, geometry));
+            group.Freeze();
+
+            var image = new DrawingImage(group);
+            image.Freeze();
+            Cache[cacheKey] = image;
+            return image;
+        }
     }
 
-    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        Get(value as string ?? parameter as string);
+    /// <summary>Màu đặc trưng của icon (nền ô vuông bo tròn ở thanh bên, giống Cài đặt hệ thống macOS).</summary>
+    public static Color GetColor(string? key) => (Color)ColorConverter.ConvertFromString(Resolve(ref key).Color);
+
+    private static IconGlyphs.Glyph Resolve(ref string? key)
+    {
+        if (string.IsNullOrEmpty(key) || !IconGlyphs.All.TryGetValue(key, out var glyph))
+        {
+            key = Fallback;
+            glyph = IconGlyphs.All[Fallback];
+        }
+
+        return glyph;
+    }
+
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is string key)
+        {
+            return Get(key, white: parameter is string p && p == "white");
+        }
+
+        return Get(parameter as string, white: false);
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+/// <summary>Khóa icon → nền màu của ô icon (squircle) trên thanh bên.</summary>
+public sealed class IconColorConverter : IValueConverter
+{
+    private static readonly Dictionary<string, Brush> Cache = new(StringComparer.OrdinalIgnoreCase);
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        var key = value as string ?? parameter as string ?? string.Empty;
+        lock (Cache)
+        {
+            if (!Cache.TryGetValue(key, out var brush))
+            {
+                var c = IconConverter.GetColor(key);
+                var top = Color.FromRgb((byte)Math.Min(255, c.R + 28), (byte)Math.Min(255, c.G + 28), (byte)Math.Min(255, c.B + 28));
+                var gradient = new LinearGradientBrush(top, c, 90);
+                gradient.Freeze();
+                brush = gradient;
+                Cache[key] = brush;
+            }
+
+            return brush;
+        }
+    }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         throw new NotSupportedException();

@@ -35,7 +35,7 @@
                     </StackPanel>
                     <c:RingProgress DockPanel.Dock="Left" Value="{Binding SelectedPercent}" Text="{Binding SelectedShort}" Width="64" Height="64" Margin="0,0,14,0">
                         <c:RingProgress.RingBrush>
-                            <SolidColorBrush Color="#438AFA" />
+                            <SolidColorBrush Color="#007AFF" />
                         </c:RingProgress.RingBrush>
                     </c:RingProgress>
                     <StackPanel VerticalAlignment="Center">
