@@ -6,6 +6,12 @@ Ghi theo bản ứng dụng, chia theo mô-đun (xem `docs/decisions/QD-002-Cau-
 
 **Khung ứng dụng (`shell`) 0.13.1**
 - Thanh tiến trình và thanh dung lượng ổ đĩa bo tròn hai đầu đúng tỉ lệ. Trước đây bán kính bo cố định quá lớn nên hai đầu thanh bị nhọn (PO báo ở trang Ổ đĩa). Giữ nguyên kiểu, màu và kích thước.
+- Hộp "Đang thực hiện" làm lại thanh tiến độ cho dễ nhìn (PO chọn kiểu B + C):
+  - số % lớn, kèm việc đang làm và bước;
+  - thanh chia ô, mỗi ô một tác vụ: xanh lá đã xong, xanh dương đang chạy (đầy dần theo tiến độ tải/cài), xám đang chờ, đỏ lỗi, cam cần xem;
+  - dòng chú thích "Xong …, đang chạy …, chờ …";
+  - tác vụ đang chạy có báo phần trăm (tải, cài phần mềm) hiện thêm thanh nhỏ dưới tên.
+  Chỉ đổi cách hiển thị, số liệu lấy từ tiến độ tác vụ có sẵn.
 
 ## 1.2.0 — 29/11/2026
 

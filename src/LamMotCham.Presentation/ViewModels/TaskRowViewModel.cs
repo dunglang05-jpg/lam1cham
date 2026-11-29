@@ -13,6 +13,8 @@ public sealed class TaskRowViewModel : ObservableObject
 {
     private bool _isSelected;
     private TaskState? _state;
+    private double _progress;
+    private bool _hasFraction;
     private string? _message;
     private string _currentText = "Chưa kiểm tra";
     private bool _isExpanded;
@@ -135,6 +137,9 @@ public sealed class TaskRowViewModel : ObservableObject
         {
             if (Set(ref _state, value))
             {
+                OnPropertyChanged(nameof(SegmentKey));
+                OnPropertyChanged(nameof(SegmentValue));
+                OnPropertyChanged(nameof(ShowRowBar));
                 OnPropertyChanged(nameof(StateKey));
                 OnPropertyChanged(nameof(StateText));
                 OnPropertyChanged(nameof(HasRun));
@@ -145,6 +150,41 @@ public sealed class TaskRowViewModel : ObservableObject
     }
 
     public bool HasRun => _state is not null;
+
+    /// <summary>Tiến độ bên trong tác vụ đang chạy (0–100), từ báo cáo của tác vụ (tải, cài, xác minh). Chỉ để hiển thị.</summary>
+    public double Progress
+    {
+        get => _progress;
+        private set
+        {
+            if (Set(ref _progress, value))
+            {
+                OnPropertyChanged(nameof(SegmentValue));
+            }
+        }
+    }
+
+    /// <summary>Có thanh nhỏ dưới tên: tác vụ đang chạy và có báo phần trăm.</summary>
+    public bool ShowRowBar => _state == TaskState.Running && _hasFraction;
+
+    /// <summary>Màu ô của tác vụ trên thanh chia ô: done, running, failed, attention, skipped, pending.</summary>
+    public string SegmentKey => _state switch
+    {
+        TaskState.Running => "running",
+        TaskState.Success => "done",
+        TaskState.Failed => "failed",
+        TaskState.NeedsAttention or TaskState.WaitingForReboot => "attention",
+        TaskState.Skipped or TaskState.Cancelled or TaskState.NotSupported or TaskState.NotTested => "skipped",
+        _ => "pending",
+    };
+
+    /// <summary>Độ đầy của ô: xong = 100, đang chạy = tiến độ hiện tại, chờ = 0.</summary>
+    public double SegmentValue => _state switch
+    {
+        TaskState.Running => _progress,
+        null or TaskState.Pending => 0,
+        _ => 100,
+    };
 
     public bool IsProblem => _state is TaskState.Failed or TaskState.NeedsAttention;
 
@@ -293,6 +333,8 @@ public sealed class TaskRowViewModel : ObservableObject
         Attempts = 0;
         Message = null;
         ManualConfirmed = false;
+        _hasFraction = false;
+        Progress = 0;
         State = TaskState.Pending;
         OnPropertyChanged(nameof(MetaText));
     }
@@ -303,6 +345,25 @@ public sealed class TaskRowViewModel : ObservableObject
         if (update.State == TaskState.Running && _state != TaskState.Running)
         {
             _startedAt = DateTimeOffset.Now;
+        }
+
+        if (update.State == TaskState.Running)
+        {
+            if (update.Fraction is { } f)
+            {
+                var wasShown = _hasFraction;
+                _hasFraction = true;
+                Progress = Math.Max(_state == TaskState.Running ? _progress : 0, Math.Clamp(f, 0, 1) * 100);
+                if (!wasShown)
+                {
+                    OnPropertyChanged(nameof(ShowRowBar));
+                }
+            }
+            else if (_state != TaskState.Running)
+            {
+                _hasFraction = false;
+                Progress = 0;
+            }
         }
 
         State = update.State;

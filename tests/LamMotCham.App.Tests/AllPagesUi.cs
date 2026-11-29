@@ -126,6 +126,32 @@ internal static class AllPagesUi
                 Save(overlay, 1366, 768, Path.Combine(dir, "1366x768-9-HopTienDo.png"));
             }
 
+            // Hộp tiến độ ở trạng thái "Đang thực hiện" (số % lớn, thanh chia ô theo tác vụ, thanh nhỏ dưới app đang tải).
+            // Các thuộc tính hiển thị có setter riêng tư; test đặt qua reflection chỉ để chụp ảnh.
+            stage("hộp tiến độ đang chạy");
+            void SetPrivate(string name, object value) =>
+                typeof(MainViewModel).GetProperty(name)!.GetSetMethod(nonPublic: true)!.Invoke(vm, [value]);
+            SetPrivate(nameof(MainViewModel.IsRunning), true);
+            SetPrivate(nameof(MainViewModel.RunPercent), 38.0);
+            SetPrivate(nameof(MainViewModel.DockTitle), "Đang cài " + app.Name);
+            SetPrivate(nameof(MainViewModel.DockStep), "Bước 1/3");
+            typeof(MainViewModel).GetMethod("UpdateDockLegend", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(vm, null);
+            var running = new RunOverlay { DataContext = vm };
+            Layout(running);
+            var runTexts = ConfirmDialogUiTests.Descendants<TextBlock>(running).Select(t => t.Text).ToList();
+            Assert.Contains(runTexts, t => t == "38%");
+            Assert.Contains(runTexts, t => t.StartsWith("Xong 0, đang chạy 2, chờ 1", StringComparison.Ordinal));
+            Assert.True(app.ShowRowBar, "App đang tải phải có thanh nhỏ dưới tên.");
+            Assert.Equal(40, app.Progress, 3);
+            Assert.Equal("running", app.SegmentKey);
+            Assert.Equal("pending", waiting.SegmentKey);
+            if (Environment.GetEnvironmentVariable("L1C_ANH_CHUP") is { Length: > 0 } dir2)
+            {
+                Save(running, 1366, 768, Path.Combine(dir2, "1366x768-9b-HopTienDo-DangChay.png"));
+            }
+
+            SetPrivate(nameof(MainViewModel.IsRunning), false);
+
             stage("kiểm tra lỗi binding");
             Assert.True(errors.Errors.Count == 0, "Lỗi binding trên giao diện:\n" + string.Join("\n", errors.Errors.Distinct().Take(20)));
 

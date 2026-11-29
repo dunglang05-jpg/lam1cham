@@ -20,14 +20,50 @@
                     <!-- Đang chạy -->
                     <StackPanel Visibility="{Binding IsRunning, Converter={StaticResource Vis}}">
                         <TextBlock Text="Đang thực hiện…" FontSize="20" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" />
-                        <Grid Margin="0,4,0,0">
-                            <TextBlock FontSize="13" Foreground="{StaticResource Text3Brush}" TextTrimming="CharacterEllipsis" Margin="0,0,60,0">
-                                <Run Text="{Binding DockStep, Mode=OneWay}" /> <Run Text="–" /> <Run Text="{Binding DockTitle, Mode=OneWay}" />
+                        <!-- Số % lớn + việc đang làm (PO chọn kiểu B + C, 30/11/2026) -->
+                        <DockPanel Margin="0,8,0,0" LastChildFill="True">
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding RunPercentText}" FontSize="30" FontWeight="Bold" Foreground="{StaticResource PrimaryTextBrush}"
+                                       VerticalAlignment="Bottom" Margin="0,0,12,0" AutomationProperties.Name="Tiến độ" />
+                            <TextBlock FontSize="13" Foreground="{StaticResource Text3Brush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Bottom" Margin="0,0,0,6">
+                                <Run Text="{Binding DockTitle, Mode=OneWay}" /> <Run Text="·" /> <Run Text="{Binding DockStep, Mode=OneWay}" />
                             </TextBlock>
-                            <TextBlock Text="{Binding RunPercentText}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource PrimaryTextBrush}" HorizontalAlignment="Right" />
-                        </Grid>
-                        <ProgressBar Style="{StaticResource ThinProgress}" Value="{Binding RunPercent, Mode=OneWay}" Maximum="100" Margin="0,8,0,0"
-                                     AutomationProperties.Name="Tiến độ" />
+                        </DockPanel>
+                        <!-- Thanh chia ô: mỗi ô một tác vụ. Xanh lá xong, xanh dương đang chạy (đầy dần), xám chờ, đỏ lỗi, cam cần xem. -->
+                        <ItemsControl ItemsSource="{Binding RunRows}" Margin="-2,8,-2,0" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:TaskRowViewModel}">
+                                    <ProgressBar Value="{Binding SegmentValue, Mode=OneWay}" Maximum="100" Height="12" Margin="2,0" ToolTip="{Binding Name}">
+                                        <ProgressBar.Style>
+                                            <Style TargetType="ProgressBar" BasedOn="{StaticResource MeterBar}">
+                                                <Setter Property="Height" Value="12" />
+                                                <Setter Property="Background" Value="#E5E5EA" />
+                                                <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SegmentKey}" Value="done">
+                                                        <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding SegmentKey}" Value="failed">
+                                                        <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding SegmentKey}" Value="attention">
+                                                        <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding SegmentKey}" Value="skipped">
+                                                        <Setter Property="Foreground" Value="#AEAEB2" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ProgressBar.Style>
+                                    </ProgressBar>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding DockLegend}" FontSize="12" Foreground="{StaticResource Text3Brush}" Margin="0,7,0,0" />
                     </StackPanel>
 
                     <!-- Xong, không có lỗi -->
@@ -200,6 +236,8 @@
                                             </Image>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
                                                 <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                                <ProgressBar Style="{StaticResource MeterBar}" Height="5" Value="{Binding Progress, Mode=OneWay}" Margin="0,5,0,1"
+                                                             Visibility="{Binding ShowRowBar, Converter={StaticResource Vis}}" />
                                                 <TextBlock Text="{Binding Message}" Style="{StaticResource Secondary}" TextWrapping="Wrap"
                                                            Visibility="{Binding IsProblem, Converter={StaticResource Vis}}" />
                                             </StackPanel>

@@ -85,6 +85,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string _logText = "";
     private int _runTotal;
     private int _runDone;
+    private string _dockLegend = "";
     private bool _cancelRequested;
     private bool _closeAfterRun;
     private double _runPercent;
@@ -359,6 +360,36 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         private set => Set(ref _dockTitle, value);
     }
 
+    /// <summary>Chú thích dưới thanh chia ô: "Xong 1, đang chạy 1, chờ 4" (+ lỗi / cần xem nếu có).</summary>
+    public string DockLegend
+    {
+        get => _dockLegend;
+        private set => Set(ref _dockLegend, value);
+    }
+
+    private void UpdateDockLegend()
+    {
+        int done = 0, running = 0, waiting = 0, failed = 0, attention = 0;
+        foreach (var r in RunRows)
+        {
+            switch (r.SegmentKey)
+            {
+                case "running": running++; break;
+                case "pending": waiting++; break;
+                case "failed": failed++; break;
+                case "attention": attention++; break;
+                default: done++; break;
+            }
+        }
+
+        var parts = new List<string> { $"Xong {done}" };
+        if (running > 0) parts.Add($"đang chạy {running}");
+        if (waiting > 0) parts.Add($"chờ {waiting}");
+        if (failed > 0) parts.Add($"lỗi {failed}");
+        if (attention > 0) parts.Add($"cần xem {attention}");
+        DockLegend = string.Join(", ", parts);
+    }
+
     public string DockStep
     {
         get => _dockStep;
@@ -467,6 +498,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             RunRows.Add(r);
         }
 
+        UpdateDockLegend();
+
         // Lượt chỉ đọc dùng lại dữ liệu đã nạp nếu còn mới (vài phút); lượt có thay đổi máy luôn đọc lại sau đó.
         var changesMachine = rows.Any(r => !r.IsReadOnly);
         if (changesMachine)
@@ -512,6 +545,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             }
 
             DockStep = $"Bước {Math.Min(_runDone + 1, _runTotal)}/{_runTotal}";
+            UpdateDockLegend();
         });
 
         RunReport? report = null;
