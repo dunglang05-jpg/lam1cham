@@ -2,6 +2,21 @@
 
 Ghi theo bản ứng dụng, chia theo mô-đun (xem `docs/decisions/QD-002-Cau-Truc-Mo-Dun-Va-Cap-Nhat.md`).
 
+## 1.2.0 — 29/11/2026
+
+Giao diện mới kiểu macOS theo yêu cầu PO: đẹp và thao tác mượt hơn. **Không thêm, không bớt tính năng.** Giữ nút cửa sổ Windows bên phải, chỉ nền sáng.
+
+**Khung ứng dụng (`shell`) 0.13.0**
+- Phông chữ Inter nhúng trong ứng dụng (tiếng Việt đầy đủ), không phụ thuộc phông của máy.
+- Biểu tượng vector nét mảnh (Lucide) thay ảnh PNG: sắc nét ở mọi độ phân giải màn hình.
+- Màu xanh hệ thống, nền xám nhạt; thanh bên sáng với ô biểu tượng màu bo tròn như Cài đặt hệ thống macOS; mục đang chọn nền xanh chữ trắng.
+- Thanh tiến trình bo tròn, dải xanh gradient, có dải sáng lướt qua khi đang chạy; vòng phần trăm chạy mượt tới giá trị mới.
+- Công tắc trượt mượt, ô tích bo tròn, ô nhập có quầng xanh khi gõ, nút lọc dạng viên thuốc, nút co nhẹ khi bấm, thanh cuộn mảnh, tooltip bo tròn.
+- Chuyển trang mờ dần + trượt nhẹ; hộp thoại hiện ra phóng nhẹ. Bóng đổ tách lớp riêng nên cuộn và hoạt ảnh nhẹ máy hơn.
+
+**Phần mềm thiết yếu (`software`) 0.7.3**
+- Đủ logo thật cho 22/22 ứng dụng trong danh mục (thêm Foxit, SumatraPDF, K-Lite, UniKey, WinRAR, UltraViewer, WPS, ESET, Kaspersky, Viber, WhatsApp, YouTube, Facebook). Nguồn logo ghi trong THIRD-PARTY-NOTICES.md. Khóa ứng dụng và mã tác vụ không đổi.
+
 ## 1.1.12 — 02/11/2026
 
 Sửa các lỗi tìm ra khi chạy lại bản 1.1.11 trên máy mới của PO (máy vừa cài lại Windows).

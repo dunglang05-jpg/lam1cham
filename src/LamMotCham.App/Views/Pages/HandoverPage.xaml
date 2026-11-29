@@ -80,7 +80,7 @@
                     <TextBlock Text="Tóm tắt bàn giao" FontSize="13" FontWeight="ExtraBold" />
                     <c:RingProgress Value="{Binding PassPercent}" Text="{Binding PassText}" Width="76" Height="76" HorizontalAlignment="Center" Margin="0,16,0,12">
                         <c:RingProgress.RingBrush>
-                            <SolidColorBrush Color="#16B982" />
+                            <SolidColorBrush Color="#34C759" />
                         </c:RingProgress.RingBrush>
                     </c:RingProgress>
                     <TextBlock Text="{Binding SummaryTitle}" FontSize="14" FontWeight="ExtraBold" HorizontalAlignment="Center" />

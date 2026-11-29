@@ -1,0 +1,110 @@
+# Chạy tay một lần: tải bộ cài CHÍNH THỨC của nhà phát hành, lấy icon ứng dụng làm logo nhận diện (96 px).
+# UltraViewer và WPS được cài thử trên máy CI (máy ảo bị xoá sau khi chạy) vì icon bộ cài khác icon chương trình. Kết quả đẩy lên nhánh icon/run-<lần chạy> để rà soát trước khi đưa vào Assets/Logos.
+name: lay-icon
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['giao-dien/**']
+    paths: ['.github/workflows/lay-icon.yml', 'tools/lay_icon.py']
+
+permissions:
+  contents: write
+
+jobs:
+  lay-icon:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cài thư viện đọc PE và ảnh
+        run: python -m pip install --disable-pip-version-check -q pefile==2024.8.26 pillow==11.0.0
+
+      - name: Tải bộ cài và lấy icon
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          $ErrorActionPreference = 'Continue'
+          New-Item -ItemType Directory -Force dl, out | Out-Null
+          $ProgressPreference = 'SilentlyContinue'
+          $ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
+          # khóa logo = nguồn chính thức (URL tải trực tiếp, hoặc winget:<Id>)
+          $apps = [ordered]@{
+            foxit       = 'winget:Foxit.FoxitReader'
+            sumatra     = 'winget:SumatraPDF.SumatraPDF'
+            klite       = 'https://files2.codecguide.com/K-Lite_Codec_Pack_2000_Standard.exe'
+            unikey      = 'https://www.unikey.org/assets/release/unikey46RC2-230919-win64.zip'
+            winrar      = 'https://www.rarlab.com/rar/winrar-x64-723vn.exe'
+            ultraviewer = 'https://dl2.ultraviewer.net/UltraViewer_setup_6.6_vi.exe'
+            wps         = 'winget:Kingsoft.WPSOffice'
+            eset        = 'https://download.eset.com/com/eset/tools/installers/live_eav/latest/eset_nod32_antivirus_live_installer.exe'
+            viber       = 'https://download.cdn.viber.com/desktop/windows/ViberSetup.exe'
+            kaspersky   = 'https://kaspersky.nts.com.vn/download/kaspersky_standard.exe'
+          }
+          $log = @()
+          foreach ($k in $apps.Keys) {
+            $src = $apps[$k]
+            try {
+              if ($src.StartsWith('winget:')) {
+                $id = $src.Substring(7)
+                winget download --id $id --exact --accept-source-agreements --accept-package-agreements --download-directory "dl\$k" --disable-interactivity | Out-Null
+                $file = Get-ChildItem "dl\$k" -Recurse -Include *.exe, *.msi | Sort-Object Length -Descending | Select-Object -First 1
+              } else {
+                $ext = if ($src.EndsWith('.zip')) { 'zip' } else { 'exe' }
+                $file = "dl\$k.$ext"
+                Invoke-WebRequest -Uri $src -OutFile $file -UserAgent $ua -MaximumRedirection 10
+                if ($ext -eq 'zip') {
+                  Expand-Archive $file "dl\$k" -Force
+                  $file = Get-ChildItem "dl\$k" -Recurse -Filter UniKeyNT.exe | Select-Object -First 1
+                }
+                $file = Get-Item $file
+              }
+              if (-not $file) { throw 'không có tệp tải về' }
+              $sig = Get-AuthenticodeSignature $file.FullName
+              $line = "$k | $($file.Name) | $([math]::Round($file.Length/1MB,1)) MB | ký: $($sig.Status) $($sig.SignerCertificate.Subject)"
+              python tools/lay_icon.py $file.FullName "out\$k.png" 2>&1 | ForEach-Object { $line += " | $_" }
+              $log += $line
+            } catch {
+              $log += "$k | LỖI: $($_.Exception.Message)"
+            }
+          }
+          $log | Set-Content out\ket-qua.txt -Encoding utf8
+          Get-Content out\ket-qua.txt
+          exit 0
+
+      - name: Cài thử trên máy CI (bị xoá sau khi chạy) để lấy icon chương trình thật
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $log = @()
+          # UltraViewer: bộ cài Inno Setup, icon bộ cài là icon chung nên lấy từ chương trình đã cài.
+          Start-Process dl\ultraviewer.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+          $uv = Get-ChildItem "${env:ProgramFiles(x86)}\UltraViewer", "$env:ProgramFiles\UltraViewer" -Filter 'UltraViewer_Desktop.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($uv) { python tools/lay_icon.py $uv.FullName out\ultraviewer.png 2>&1 | ForEach-Object { $log += "ultraviewer (đã cài) | $_" } } else { $log += 'ultraviewer | không thấy chương trình sau khi cài' }
+          # WPS: cài bằng winget (bản người dùng), lấy icon trình khởi chạy.
+          winget install --id Kingsoft.WPSOffice --exact --silent --accept-source-agreements --accept-package-agreements --disable-interactivity | Out-Null
+          $wps = Get-ChildItem "$env:LocalAppData\Kingsoft", "${env:ProgramFiles(x86)}\Kingsoft", "$env:ProgramFiles\Kingsoft" -Filter 'ksolaunch.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($wps) { python tools/lay_icon.py $wps.FullName out\wps.png 2>&1 | ForEach-Object { $log += "wps (đã cài) | $_" } } else { $log += 'wps | không thấy ksolaunch.exe sau khi cài' }
+          $log | Add-Content out\ket-qua.txt -Encoding utf8
+          $log
+          exit 0
+
+      - name: Đẩy kết quả lên nhánh icon
+        shell: pwsh
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          $branch = "icon/run-$env:GITHUB_RUN_ID"
+          git checkout -q --orphan $branch
+          git rm -rq --cached .
+          git add -f out
+          git commit -qm "Icon lấy từ bộ cài chính thức (run $env:GITHUB_RUN_ID)"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/$env:GITHUB_REPOSITORY.git" "HEAD:refs/heads/$branch"

@@ -33,10 +33,9 @@ public class ConfirmDialogUiTests
         app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         _stage = "đã nạp giao diện ứng dụng";
 
-        // Icon dạng "pack://application:,,," trỏ vào trình chạy test chứ không phải LamMotCham.exe, nên thay bộ nạp icon
-        // bằng bộ rỗng. Ô đồng ý, nút bấm, binding và giao diện hộp thoại giữ nguyên như ứng dụng.
-        app.Resources["Icon"] = new NoIcon();
-        app.Resources["LogoOrIcon"] = new NoIcon();
+        // Icon là vector (không cần tệp trong gói) nên dùng bộ nạp thật. Logo ứng dụng là ảnh "pack://application:,,,"
+        // trỏ vào trình chạy test chứ không phải LamMotCham.exe, nên ô logo dùng icon theo danh mục.
+        app.Resources["LogoOrIcon"] = new IconOnly();
         try
         {
             // Hộp "Xác nhận cài đặt" (trang Phần mềm thiết yếu).
@@ -108,14 +107,43 @@ public class ConfirmDialogUiTests
         }
     }
 
-    /// <summary>Bộ nạp icon rỗng, dùng được cho cả binding đơn ("Icon") lẫn MultiBinding ("LogoOrIcon").</summary>
-    internal sealed class NoIcon : System.Windows.Data.IValueConverter, System.Windows.Data.IMultiValueConverter
+    /// <summary>
+    /// Thay LogoOrIcon trong test: logo đọc thẳng từ thư mục mã nguồn src/LamMotCham.App/Assets/Logos
+    /// (gói "pack://application" trỏ vào trình chạy test), không có logo thì dùng icon vector theo danh mục.
+    /// </summary>
+    internal sealed class IconOnly : System.Windows.Data.IMultiValueConverter
     {
-        public object? Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => null;
+        private static readonly string? LogoDir = FindLogoDir();
 
-        public object? ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => null;
+        public object? Convert(object[] values, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+        {
+            if (values.Length > 0 && values[0] is string key && LogoDir is not null && System.IO.Path.Combine(LogoDir, key + ".png") is var file && System.IO.File.Exists(file))
+            {
+                var image = new System.Windows.Media.Imaging.BitmapImage();
+                image.BeginInit();
+                image.UriSource = new Uri(file, UriKind.Absolute);
+                image.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                image.EndInit();
+                image.Freeze();
+                return image;
+            }
 
-        public object? Convert(object[] values, Type targetType, object parameter, System.Globalization.CultureInfo culture) => null;
+            return LamMotCham.App.Converters.IconConverter.Get(values.Length > 1 ? values[1] as string : null);
+        }
+
+        private static string? FindLogoDir()
+        {
+            for (var dir = new System.IO.DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+            {
+                var candidate = System.IO.Path.Combine(dir.FullName, "src", "LamMotCham.App", "Assets", "Logos");
+                if (System.IO.Directory.Exists(candidate))
+                {
+                    return candidate;
+                }
+            }
+
+            return null;
+        }
 
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, System.Globalization.CultureInfo culture) => [];
     }
