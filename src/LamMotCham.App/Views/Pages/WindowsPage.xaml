@@ -87,7 +87,7 @@
                     </ItemsControl>
 
                     <DockPanel Margin="0,12,0,0">
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
                         <Button Style="{StaticResource SecondaryButton}" Command="{Binding UndoCommand}" Content="Hoàn tác thay đổi" Margin="0,0,8,0" />
                         <Button Style="{StaticResource PrimaryButton}" Command="{Binding ApplyCommand}">
                             <TextBlock>
