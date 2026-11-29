@@ -107,11 +107,43 @@ public class ConfirmDialogUiTests
         }
     }
 
-    /// <summary>Thay LogoOrIcon trong test: luôn dùng icon vector theo danh mục ([1] IconKey).</summary>
+    /// <summary>
+    /// Thay LogoOrIcon trong test: logo đọc thẳng từ thư mục mã nguồn src/LamMotCham.App/Assets/Logos
+    /// (gói "pack://application" trỏ vào trình chạy test), không có logo thì dùng icon vector theo danh mục.
+    /// </summary>
     internal sealed class IconOnly : System.Windows.Data.IMultiValueConverter
     {
-        public object? Convert(object[] values, Type targetType, object parameter, System.Globalization.CultureInfo culture) =>
-            LamMotCham.App.Converters.IconConverter.Get(values.Length > 1 ? values[1] as string : null);
+        private static readonly string? LogoDir = FindLogoDir();
+
+        public object? Convert(object[] values, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+        {
+            if (values.Length > 0 && values[0] is string key && LogoDir is not null && Path.Combine(LogoDir, key + ".png") is var file && File.Exists(file))
+            {
+                var image = new System.Windows.Media.Imaging.BitmapImage();
+                image.BeginInit();
+                image.UriSource = new Uri(file, UriKind.Absolute);
+                image.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                image.EndInit();
+                image.Freeze();
+                return image;
+            }
+
+            return LamMotCham.App.Converters.IconConverter.Get(values.Length > 1 ? values[1] as string : null);
+        }
+
+        private static string? FindLogoDir()
+        {
+            for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+            {
+                var candidate = Path.Combine(dir.FullName, "src", "LamMotCham.App", "Assets", "Logos");
+                if (Directory.Exists(candidate))
+                {
+                    return candidate;
+                }
+            }
+
+            return null;
+        }
 
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, System.Globalization.CultureInfo culture) => [];
     }
