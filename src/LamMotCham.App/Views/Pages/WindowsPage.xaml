@@ -46,6 +46,7 @@
                                     <DockPanel Background="Transparent">
                                         <DockPanel.ToolTip>
                                             <StackPanel MaxWidth="420">
+                                                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,0,0,6" />
                                                 <TextBlock Text="{Binding CurrentText}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                                 <ItemsControl ItemsSource="{Binding Details}" Margin="0,6,0,0">
                                                     <ItemsControl.ItemTemplate>
@@ -73,10 +74,7 @@
                                                     Command="{Binding DataContext.ApplyOneCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                                                     Visibility="{Binding IsReadOnly, Converter={StaticResource Vis}}" />
                                         </StackPanel>
-                                        <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" />
-                                            <TextBlock Text="{Binding Description}" Style="{StaticResource RowSub}" />
-                                        </StackPanel>
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
                                     </DockPanel>
                                 </Border>
                                 <DataTemplate.Triggers>
@@ -89,7 +87,7 @@
                     </ItemsControl>
 
                     <DockPanel Margin="0,12,0,0">
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
                         <Button Style="{StaticResource SecondaryButton}" Command="{Binding UndoCommand}" Content="Hoàn tác thay đổi" Margin="0,0,8,0" />
                         <Button Style="{StaticResource PrimaryButton}" Command="{Binding ApplyCommand}">
                             <TextBlock>
@@ -97,10 +95,6 @@
                             </TextBlock>
                         </Button>
                     </StackPanel>
-                    <Border Style="{StaticResource Note}" Margin="0,0,14,0" Padding="12,8">
-                        <TextBlock Style="{StaticResource NoteText}"
-                                   Text="ⓘ  Bật công tắc để chọn. Chưa thay đổi gì cho đến khi bấm Áp dụng và xác nhận. Defender, Tường lửa, Windows Update không bị tắt; giá trị cũ được lưu để hoàn tác." />
-                    </Border>
                     </DockPanel>
                 </StackPanel>
             </Border>

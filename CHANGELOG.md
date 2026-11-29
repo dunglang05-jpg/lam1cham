@@ -2,6 +2,31 @@
 
 Ghi theo bản ứng dụng, chia theo mô-đun (xem `docs/decisions/QD-002-Cau-Truc-Mo-Dun-Va-Cap-Nhat.md`).
 
+## 1.2.1 — 30/11/2026
+
+**Khung ứng dụng (`shell`) 0.13.1**
+- Thanh tiến trình và thanh dung lượng ổ đĩa bo tròn hai đầu đúng tỉ lệ. Trước đây bán kính bo cố định quá lớn nên hai đầu thanh bị nhọn (PO báo ở trang Ổ đĩa). Giữ nguyên kiểu, màu và kích thước.
+- Hộp "Đang thực hiện" làm lại thanh tiến độ cho dễ nhìn (PO chọn kiểu B + C):
+  - số % lớn, kèm việc đang làm và bước;
+  - thanh chia ô, mỗi ô một tác vụ: xanh lá đã xong, xanh dương đang chạy (đầy dần theo tiến độ tải/cài), xám đang chờ, đỏ lỗi, cam cần xem;
+  - dòng chú thích "Xong …, đang chạy …, chờ …";
+  - tác vụ đang chạy có báo phần trăm (tải, cài phần mềm) hiện thêm thanh nhỏ dưới tên.
+  Chỉ đổi cách hiển thị, số liệu lấy từ tiến độ tác vụ có sẵn.
+- Hiệu ứng mượt hơn (PO yêu cầu 30/11/2026):
+  - thanh bên: khối nền xanh trượt tới mục vừa chọn;
+  - công tắc: trượt có độ nảy nhẹ, núm dãn ra khi nhấn giữ;
+  - mọi thanh tiến trình / dung lượng chạy mượt tới giá trị mới thay vì nhảy;
+  - thẻ phần mềm (khi đổi nhóm) và dòng tác vụ trong hộp tiến độ hiện ra lần lượt;
+  - dải sáng trên thanh tiến trình chỉ chạy khi thanh đang hiện (đỡ tốn CPU khi ẩn);
+  - tắt "Hiệu ứng động" trong Windows thì các hiệu ứng thanh, thẻ, thanh bên bỏ qua.
+- Giao diện gọn hơn (PO duyệt 30/11/2026, không thêm/bớt tính năng):
+  - tiêu đề trang chỉ còn tên trang; mô tả trang chuyển vào chú thích khi rê chuột; bỏ dòng "Không gian làm việc › …";
+  - dòng mô tả dưới từng mục (Tối ưu Windows, Dọn dẹp, Phần mềm, Tác vụ nhanh) chuyển vào chú thích khi rê chuột;
+  - bỏ các khung ghi chú "ⓘ" và chip nguyên tắc an toàn ở cuối trang; cảnh báo vẫn có trong hộp xác nhận trước khi chạy (ví dụ Thùng rác xóa vĩnh viễn), cảnh báo riêng từng mục vẫn hiện;
+  - bỏ chữ lặp: "Chưa kiểm tra" ở dòng phụ trang Bàn giao và chip "Chưa kiểm tra" trên thẻ phần mềm; dòng mã mô-đun trên thẻ Mô-đun (rê chuột để xem);
+  - Tổng quan: 4 ô số liệu của gói Một chạm gom thành một hàng gọn; bỏ câu giới thiệu lặp lại;
+  - thanh bên: thẻ "Cần hỗ trợ?" thay bằng một nút "Trợ giúp" như Nhật ký, Báo cáo.
+
 ## 1.2.0 — 29/11/2026
 
 Giao diện mới kiểu macOS theo yêu cầu PO: đẹp và thao tác mượt hơn. **Không thêm, không bớt tính năng.** Giữ nút cửa sổ Windows bên phải, chỉ nền sáng.

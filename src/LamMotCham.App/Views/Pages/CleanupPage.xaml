@@ -79,11 +79,13 @@
                                                       Visibility="{Binding Row.HasRun, Converter={StaticResource Vis}}" />
                                         <TextBlock Text="{Binding Size}" FontSize="13" FontWeight="ExtraBold" VerticalAlignment="Center" />
                                     </StackPanel>
-                                    <StackPanel VerticalAlignment="Center" ToolTip="{Binding Scope}">
+                                    <StackPanel VerticalAlignment="Center" Background="Transparent">
+                                        <StackPanel.ToolTip>
+                                            <TextBlock MaxWidth="420" TextWrapping="Wrap">
+                                                <Run Text="{Binding Scope, Mode=OneWay}" /><LineBreak /><Run Text="{Binding Files, Mode=OneWay}" FontWeight="SemiBold" />
+                                            </TextBlock>
+                                        </StackPanel.ToolTip>
                                         <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" />
-                                        <TextBlock Style="{StaticResource RowSub}">
-                                            <Run Text="{Binding Files, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Scope, Mode=OneWay}" />
-                                        </TextBlock>
                                         <TextBlock Text="{Binding Note}" FontSize="11" Foreground="{StaticResource WarningTextBrush}" TextWrapping="Wrap"
                                                    Visibility="{Binding Note, Converter={StaticResource NotEmpty}}" />
                                     </StackPanel>
@@ -98,15 +100,6 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <!-- Nguyên tắc an toàn: luôn áp dụng -->
-                <WrapPanel Margin="0,12,0,0">
-                    <Border Style="{StaticResource RuleTag}"><TextBlock Text="✓ Không đụng tài liệu, ảnh, Desktop, Downloads" Style="{StaticResource TagGreenText}" /></Border>
-                    <Border Style="{StaticResource RuleTag}"><TextBlock Text="✓ Không xóa mật khẩu, cookie, dữ liệu đăng nhập" Style="{StaticResource TagGreenText}" /></Border>
-                    <Border Style="{StaticResource RuleTag}"><TextBlock Text="✓ File đang dùng được bỏ qua" Style="{StaticResource TagGreenText}" /></Border>
-                    <Border Style="{StaticResource RuleTag}" Background="{StaticResource WarningTintBrush}">
-                        <TextBlock Text="! Thùng rác không chọn sẵn — hỏi khách trước" Style="{StaticResource TagAmberText}" />
-                    </Border>
-                </WrapPanel>
             </StackPanel>
         </Border>
     </StackPanel>

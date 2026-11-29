@@ -99,9 +99,12 @@
 
     <!-- Đường cong chuyển động dùng chung -->
     <CubicEase x:Key="EaseOut" EasingMode="EaseOut" />
+    <!-- Lò xo nhẹ cho núm công tắc (vượt ~1 px rồi về đúng chỗ) -->
+    <BackEase x:Key="SpringOut" EasingMode="EaseOut" Amplitude="0.35" />
     <Duration x:Key="FastDuration">0:0:0.14</Duration>
 
     <conv:IconConverter x:Key="ThemeIcon" />
+    <conv:PillRadiusConverter x:Key="PillRadius" />
 
     <!--
         QUAN TRỌNG: trong file này, một tài nguyên chỉ được dùng {StaticResource} tới tài nguyên khai báo PHÍA TRÊN nó
@@ -450,6 +453,9 @@
                             <Setter Property="Foreground" Value="White" />
                             <Setter Property="FontWeight" Value="SemiBold" />
                         </Trigger>
+                        <Trigger Property="Tag" Value="slide">
+                            <Setter TargetName="Active" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -592,29 +598,22 @@
         </Setter>
     </Style>
 
-    <!-- Tiêu đề trang (.page-heading): nhãn nhỏ, tiêu đề lớn + nhãn mô-đun, mô tả; nút ở bên phải -->
+    <!-- Tiêu đề trang gọn (1.2.1, PO duyệt làm gọn): chỉ tiêu đề + nút bên phải. Mô tả chuyển vào tooltip của tiêu đề;
+         nhãn nhỏ phía trên và nhãn "Mô-đun … · v…" bỏ (phiên bản xem ở trang Mô-đun & cập nhật). -->
     <Style TargetType="c:PageHeader">
-        <Setter Property="Margin" Value="0,0,0,12" />
+        <Setter Property="Margin" Value="0,0,0,14" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="c:PageHeader">
-                    <Grid>
+                    <Grid MinHeight="36">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel VerticalAlignment="Top">
-                            <TextBlock Text="{TemplateBinding Eyebrow}" Style="{StaticResource Eyebrow}" Margin="0,0,0,3" />
-                            <WrapPanel>
-                                <TextBlock Text="{TemplateBinding Heading}" Style="{StaticResource H1}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                <Border Style="{StaticResource GrayTag}">
-                                    <TextBlock Text="{TemplateBinding ModuleLabel}" Style="{StaticResource GrayTagText}" />
-                                </Border>
-                            </WrapPanel>
-                            <TextBlock Text="{TemplateBinding Description}" FontSize="12" Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                        </StackPanel>
-                        <ContentPresenter Grid.Column="1" VerticalAlignment="Top" Margin="16,4,0,0" />
+                        <TextBlock Text="{TemplateBinding Heading}" Style="{StaticResource H1}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                   ToolTip="{TemplateBinding Description}" ToolTipService.InitialShowDelay="600" />
+                        <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
@@ -848,22 +847,23 @@
     </Style>
 
     <!--
-        Thanh tiến trình kiểu macOS: rãnh xám bo tròn, phần đã chạy là dải xanh gradient bo tròn hai đầu.
+        Thanh tiến trình kiểu macOS: rãnh xám bo tròn, phần đã chạy là dải xanh gradient bo tròn hai đầu
+        (bán kính = nửa cạnh ngắn, tính theo kích thước thật; không dùng số lớn cố định vì WPF sẽ vẽ đầu nhọn).
         ThinProgress (tiến độ tác vụ) có dải sáng lướt qua để thấy rõ "đang chạy".
     -->
     <ControlTemplate x:Key="PillProgressTemplate" TargetType="ProgressBar">
         <Grid SnapsToDevicePixels="True">
-            <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="99" />
-            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="99" />
+            <Border x:Name="PART_Track" Background="{TemplateBinding Background}"><Border.CornerRadius><MultiBinding Converter="{StaticResource PillRadius}"><Binding Path="ActualWidth" RelativeSource="{RelativeSource Self}" /><Binding Path="ActualHeight" RelativeSource="{RelativeSource Self}" /></MultiBinding></Border.CornerRadius></Border>
+            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}"><Border.CornerRadius><MultiBinding Converter="{StaticResource PillRadius}"><Binding Path="ActualWidth" RelativeSource="{RelativeSource Self}" /><Binding Path="ActualHeight" RelativeSource="{RelativeSource Self}" /></MultiBinding></Border.CornerRadius></Border>
         </Grid>
     </ControlTemplate>
 
     <ControlTemplate x:Key="ShimmerProgressTemplate" TargetType="ProgressBar">
         <Grid SnapsToDevicePixels="True">
-            <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="99" />
+            <Border x:Name="PART_Track" Background="{TemplateBinding Background}"><Border.CornerRadius><MultiBinding Converter="{StaticResource PillRadius}"><Binding Path="ActualWidth" RelativeSource="{RelativeSource Self}" /><Binding Path="ActualHeight" RelativeSource="{RelativeSource Self}" /></MultiBinding></Border.CornerRadius></Border>
             <Grid x:Name="PART_Indicator" HorizontalAlignment="Left">
-                <Border Background="{TemplateBinding Foreground}" CornerRadius="99" />
-                <Border x:Name="Shine" CornerRadius="99">
+                <Border Background="{TemplateBinding Foreground}"><Border.CornerRadius><MultiBinding Converter="{StaticResource PillRadius}"><Binding Path="ActualWidth" RelativeSource="{RelativeSource Self}" /><Binding Path="ActualHeight" RelativeSource="{RelativeSource Self}" /></MultiBinding></Border.CornerRadius></Border>
+                <Border x:Name="Shine"><Border.CornerRadius><MultiBinding Converter="{StaticResource PillRadius}"><Binding Path="ActualWidth" RelativeSource="{RelativeSource Self}" /><Binding Path="ActualHeight" RelativeSource="{RelativeSource Self}" /></MultiBinding></Border.CornerRadius>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
                             <LinearGradientBrush.RelativeTransform>
@@ -878,15 +878,20 @@
             </Grid>
         </Grid>
         <ControlTemplate.Triggers>
-            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                <BeginStoryboard>
-                    <Storyboard RepeatBehavior="Forever">
-                        <DoubleAnimation Storyboard.TargetName="Shine"
-                                         Storyboard.TargetProperty="(Border.Background).(Brush.RelativeTransform).(TranslateTransform.X)"
-                                         From="-1" To="1" Duration="0:0:1.6" BeginTime="0:0:0.4" />
-                    </Storyboard>
-                </BeginStoryboard>
-            </EventTrigger>
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="ShineRun">
+                        <Storyboard RepeatBehavior="Forever">
+                            <DoubleAnimation Storyboard.TargetName="Shine"
+                                             Storyboard.TargetProperty="(Border.Background).(Brush.RelativeTransform).(TranslateTransform.X)"
+                                             From="-1" To="1" Duration="0:0:1.6" BeginTime="0:0:0.4" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <StopStoryboard BeginStoryboardName="ShineRun" />
+                </Trigger.ExitActions>
+            </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
 
@@ -931,16 +936,24 @@
                     <Grid x:Name="Root" Width="40" Height="24" Background="Transparent">
                         <Border x:Name="Track" CornerRadius="12" Background="#E2E2E7" />
                         <Border x:Name="On" CornerRadius="12" Background="#34C759" Opacity="0" />
-                        <Ellipse x:Name="Shadow" Width="22" Height="22" Fill="#14000000" HorizontalAlignment="Left" Margin="1,1.5,0,0" />
-                        <Ellipse x:Name="Thumb" Width="20" Height="20" Fill="White" Stroke="#0F000000" StrokeThickness="0.5" HorizontalAlignment="Left" Margin="2,0,0,0" />
+                        <Ellipse x:Name="Shadow" Width="22" Height="22" Fill="#14000000" HorizontalAlignment="Left" Margin="1,1.5,0,0" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform x:Name="ShadowStretch" ScaleX="1" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Ellipse x:Name="Thumb" Width="20" Height="20" Fill="White" Stroke="#0F000000" StrokeThickness="0.5" HorizontalAlignment="Left" Margin="2,0,0,0" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform x:Name="ThumbStretch" ScaleX="1" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <ThicknessAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Margin" To="18,0,0,0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
-                                        <ThicknessAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Margin" To="17,1.5,0,0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
+                                        <ThicknessAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Margin" To="18,0,0,0" Duration="0:0:0.26" EasingFunction="{StaticResource SpringOut}" />
+                                        <ThicknessAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Margin" To="17,1.5,0,0" Duration="0:0:0.26" EasingFunction="{StaticResource SpringOut}" />
                                         <DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2" />
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -948,8 +961,8 @@
                             <Trigger.ExitActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <ThicknessAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Margin" To="2,0,0,0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
-                                        <ThicknessAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Margin" To="1,1.5,0,0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
+                                        <ThicknessAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Margin" To="2,0,0,0" Duration="0:0:0.26" EasingFunction="{StaticResource SpringOut}" />
+                                        <ThicknessAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Margin" To="1,1.5,0,0" Duration="0:0:0.26" EasingFunction="{StaticResource SpringOut}" />
                                         <DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -957,6 +970,24 @@
                             <Setter TargetName="Thumb" Property="Margin" Value="18,0,0,0" />
                             <Setter TargetName="Shadow" Property="Margin" Value="17,1.5,0,0" />
                             <Setter TargetName="On" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbStretch" Storyboard.TargetProperty="ScaleX" To="1.2" Duration="0:0:0.12" EasingFunction="{StaticResource EaseOut}" />
+                                        <DoubleAnimation Storyboard.TargetName="ShadowStretch" Storyboard.TargetProperty="ScaleX" To="1.18" Duration="0:0:0.12" EasingFunction="{StaticResource EaseOut}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbStretch" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
+                                        <DoubleAnimation Storyboard.TargetName="ShadowStretch" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.45" />

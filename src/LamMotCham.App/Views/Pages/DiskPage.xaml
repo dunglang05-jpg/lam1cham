@@ -46,15 +46,12 @@
                                             </TextBlock>
                                         </StackPanel>
                                     </DockPanel>
-                                    <ProgressBar Style="{StaticResource MeterBar}" Height="8" Value="{Binding UsedPercent, Mode=OneWay}" Margin="0,8,0,3" />
+                                    <ProgressBar Style="{StaticResource MeterBar}" Height="8" c:Motion.Value="{Binding UsedPercent, Mode=OneWay}" Margin="0,8,0,3" />
                                     <TextBlock Text="{Binding Free}" FontSize="11" Foreground="{StaticResource Text2Brush}" HorizontalAlignment="Right" />
                                 </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <Border Style="{StaticResource Note}">
-                        <TextBlock Style="{StaticResource NoteText}" Text="ⓘ  Không định dạng hay xóa phân vùng có sẵn. Chia ổ chỉ thu nhỏ ổ và tạo ổ mới từ phần trống." />
-                    </Border>
                 </StackPanel>
             </Border>
 
@@ -117,7 +114,6 @@
                             <c:StatusChip DockPanel.Dock="Right" State="{Binding EncryptionKey}" Text="{Binding EncryptionText}" Height="22" />
                             <StackPanel VerticalAlignment="Center" ToolTip="{Binding EncryptionDetail}">
                                 <TextBlock Text="Mã hóa thiết bị (BitLocker)" Style="{StaticResource RowTitle}" />
-                                <TextBlock Text="Không đọc, hiển thị hay ghi log khóa khôi phục" Style="{StaticResource RowSub}" />
                             </StackPanel>
                         </DockPanel>
                     </Border>

@@ -114,10 +114,10 @@ public sealed class OverviewViewModel : ObservableObject
         var full = main.Rows.Values.Where(r => r.Entry.IsInPack(TaskPack.FullSetup)).ToList();
         FullSetupLines =
         [
-            new("download", full.Count(r => r.Entry.Category == TaskCategory.Software).ToString(System.Globalization.CultureInfo.InvariantCulture), "phần mềm thiết yếu, xác minh sau cài"),
-            new("gear", full.Count(r => r.Entry.Category == TaskCategory.WindowsSettings && !r.IsReadOnly).ToString(System.Globalization.CultureInfo.InvariantCulture), "thiết lập Windows, lưu để hoàn tác"),
-            new("sparkle", full.Count(r => r.Entry.Category == TaskCategory.Cleanup).ToString(System.Globalization.CultureInfo.InvariantCulture), "nhóm file tạm được dọn an toàn"),
-            new("clipboard", full.Count(r => r.IsReadOnly).ToString(System.Globalization.CultureInfo.InvariantCulture), "mục kiểm tra và báo cáo bàn giao"),
+            new("download", full.Count(r => r.Entry.Category == TaskCategory.Software).ToString(System.Globalization.CultureInfo.InvariantCulture), "phần mềm"),
+            new("gear", full.Count(r => r.Entry.Category == TaskCategory.WindowsSettings && !r.IsReadOnly).ToString(System.Globalization.CultureInfo.InvariantCulture), "thiết lập Windows"),
+            new("sparkle", full.Count(r => r.Entry.Category == TaskCategory.Cleanup).ToString(System.Globalization.CultureInfo.InvariantCulture), "nhóm file tạm"),
+            new("clipboard", full.Count(r => r.IsReadOnly).ToString(System.Globalization.CultureInfo.InvariantCulture), "mục kiểm tra"),
         ];
         FullSetupApps = [.. full.Where(r => r.Entry.Category == TaskCategory.Software)];
         OpenLastReportCommand = new RelayCommand(
