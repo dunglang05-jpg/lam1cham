@@ -153,13 +153,34 @@ public static partial class SoftwareCatalog
     private static readonly HashSet<string> BundledLogos = new(StringComparer.Ordinal)
     {
         "chrome", "brave", "acrobat", "7zip", "vlc", "m365", "zalo", "zoom",
+        "foxit", "sumatra", "klite", "unikey", "winrar", "ultraviewer", "wps", "eset", "kaspersky", "viber",
+        "whatsapp", "youtube", "facebook",
     };
+
+    /// <summary>
+    /// Khóa gói (từ tên ứng dụng trên Web Admin, cũng là ID tác vụ nên không đổi) → tên tệp logo khi hai tên khác nhau.
+    /// </summary>
+    private static readonly Dictionary<string, string> LogoAliases = new(StringComparer.Ordinal)
+    {
+        ["foxit-pdf-reader"] = "foxit",
+        ["sumatrapdf"] = "sumatra",
+        ["k-lite-codec-pack"] = "klite",
+        ["wps-office"] = "wps",
+    };
+
+    /// <summary>Tên các logo đã đóng gói (test kiểm tra mỗi tên có tệp PNG tương ứng).</summary>
+    public static IReadOnlyCollection<string> BundledLogoKeys => BundledLogos;
 
     public static string? LogoKeyFor(string packageKey)
     {
         if (BundledLogos.Contains(packageKey))
         {
             return packageKey;
+        }
+
+        if (LogoAliases.TryGetValue(packageKey, out var alias))
+        {
+            return alias;
         }
 
         // Hai ứng dụng cùng logo (ví dụ "Microsoft 365" và "Microsoft Office") có khóa "m365" và "m365-2".

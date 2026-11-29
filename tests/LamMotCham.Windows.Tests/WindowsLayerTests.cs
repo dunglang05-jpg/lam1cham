@@ -35,11 +35,16 @@ public sealed class CatalogTests
         var sw = Catalog().Where(e => e.Category == TaskCategory.Software).ToList();
         var logos = sw.Where(e => e.LogoKey is not null).Select(e => e.LogoKey!).ToList();
 
-        Assert.Equal(8, logos.Count);
+        Assert.Equal(sw.Count, logos.Count);
         Assert.Equal(logos.Count, logos.Distinct(StringComparer.Ordinal).Count());
-        Assert.Null(SoftwareCatalog.LogoKeyFor("unikey"));
-        Assert.Null(SoftwareCatalog.LogoKeyFor("sumatra"));
+        Assert.Equal("unikey", SoftwareCatalog.LogoKeyFor("unikey"));
+        Assert.Equal("sumatra", SoftwareCatalog.LogoKeyFor("sumatra"));
         Assert.Equal("chrome", SoftwareCatalog.LogoKeyFor("chrome"));
+        // Khóa gói từ Web Admin giữ nguyên (là ID tác vụ); logo tìm qua bảng bí danh.
+        Assert.Equal("klite", SoftwareCatalog.LogoKeyFor("k-lite-codec-pack"));
+        Assert.Equal("foxit", SoftwareCatalog.LogoKeyFor("foxit-pdf-reader"));
+        Assert.Equal("wps", SoftwareCatalog.LogoKeyFor("wps-office"));
+        Assert.Null(SoftwareCatalog.LogoKeyFor("ung-dung-chua-co-logo"));
         Assert.Matches(@"^\d{4}\.\d{2}\.\d{2}(\.\d+)?$", SoftwareCatalog.DataVersion);
     }
 

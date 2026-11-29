@@ -68,6 +68,17 @@ public sealed partial class XamlResourceTests
         Assert.True(problems.Count == 0, "Khóa tài nguyên không tồn tại: " + string.Join(", ", problems));
     }
 
+    [Fact]
+    public void Every_bundled_logo_has_a_png_file()
+    {
+        var dir = Path.Combine(AppDir(), "Assets", "Logos");
+        var missing = LamMotCham.Windows.Software.SoftwareCatalog.BundledLogoKeys
+            .Where(k => !File.Exists(Path.Combine(dir, k + ".png")))
+            .ToList();
+
+        Assert.True(missing.Count == 0, "Thiếu tệp logo: " + string.Join(", ", missing));
+    }
+
     private static IEnumerable<string> Keys(XDocument doc) =>
         doc.Descendants().Select(e => e.Attribute(Xaml + "Key")?.Value).OfType<string>();
 

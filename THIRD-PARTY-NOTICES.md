@@ -143,5 +143,9 @@ Logo được đóng gói chỉ để nhận diện ứng dụng trong danh mụ
 | `7zip.png` | `ip7z/7zip` — CPP/7zip/UI/FileManager/FM.ico (ảnh 48 px phóng to) | LGPL; icon của 7-Zip |
 | `chrome.png`, `zoom.png` | Iconify, bộ `logos` (`chrome`, `zoom-icon`) — npm `@iconify-json/logos` | CC0-1.0 |
 | `acrobat.png`, `vlc.png`, `m365.png`, `zalo.png` | Iconify, bộ `simple-icons` (`adobeacrobatreader`, `vlcmediaplayer`, `microsoftoffice`, `zalo`) — npm `@iconify-json/simple-icons`, tô màu thương hiệu | CC0-1.0 |
+| `youtube.png`, `facebook.png`, `whatsapp.png` | Iconify, bộ `logos` (`youtube-icon`, `facebook`, `whatsapp-icon`) — npm `@iconify-json/logos` 1.2.21 | CC0-1.0 |
+| `viber.png` | Iconify, bộ `simple-icons` (`viber`) — npm `@iconify-json/simple-icons` 1.2.104, tô màu thương hiệu #7360F2 | CC0-1.0 |
+| `foxit.png`, `sumatra.png`, `klite.png`, `unikey.png`, `winrar.png`, `eset.png`, `kaspersky.png` | Icon trong bộ cài chính thức của nhà phát hành (Foxit Software, Krzysztof Kowalczyk, codecguide.com, Phạm Kim Long, win.rar GmbH, ESET, AO Kaspersky Lab); chữ ký số đã kiểm tra, trừ K-Lite (bộ cài không ký, tải từ codecguide.com) | Nhãn hiệu của nhà phát hành; chỉ dùng để nhận diện |
+| `ultraviewer.png`, `wps.png` | Icon chương trình sau khi cài thử trên máy CI (UltraViewer_Desktop.exe của DucFabulous; ksolaunch.exe của Kingsoft) | Nhãn hiệu của nhà phát hành; chỉ dùng để nhận diện |
 
-UniKey và SumatraPDF chưa có logo đã xác minh nguồn nên dùng icon theo danh mục.
+Icon từ bộ cài được lấy bằng `tools/lay_icon.py` qua workflow `lay-icon` (tải từ trang chính thức, kiểm tra chữ ký, thu về 96 px).
