@@ -117,7 +117,7 @@ public class ConfirmDialogUiTests
 
         public object? Convert(object[] values, Type targetType, object parameter, System.Globalization.CultureInfo culture)
         {
-            if (values.Length > 0 && values[0] is string key && LogoDir is not null && Path.Combine(LogoDir, key + ".png") is var file && File.Exists(file))
+            if (values.Length > 0 && values[0] is string key && LogoDir is not null && System.IO.Path.Combine(LogoDir, key + ".png") is var file && System.IO.File.Exists(file))
             {
                 var image = new System.Windows.Media.Imaging.BitmapImage();
                 image.BeginInit();
@@ -133,10 +133,10 @@ public class ConfirmDialogUiTests
 
         private static string? FindLogoDir()
         {
-            for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+            for (var dir = new System.IO.DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
             {
-                var candidate = Path.Combine(dir.FullName, "src", "LamMotCham.App", "Assets", "Logos");
-                if (Directory.Exists(candidate))
+                var candidate = System.IO.Path.Combine(dir.FullName, "src", "LamMotCham.App", "Assets", "Logos");
+                if (System.IO.Directory.Exists(candidate))
                 {
                     return candidate;
                 }
