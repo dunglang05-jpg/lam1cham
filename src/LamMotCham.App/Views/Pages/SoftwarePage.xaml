@@ -134,7 +134,7 @@
                                                 </Border>
                                             </Grid>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}" />
                                                 <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
                                                     <TextBlock Text="{Binding Group}" FontSize="11" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center" />
                                                     <TextBlock Text=" · " FontSize="11" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center" />
@@ -149,7 +149,18 @@
                                         <!-- Hàng dưới: trạng thái -->
                                         <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                                             <StackPanel Orientation="Horizontal">
-                                                <c:StatusChip State="{Binding StateKey}" Text="{Binding StateText}" Height="22" />
+                                                <c:StatusChip State="{Binding StateKey}" Text="{Binding StateText}" Height="22">
+                                                    <c:StatusChip.Style>
+                                                        <Style TargetType="c:StatusChip">
+                                                            <Style.Triggers>
+                                                                <!-- Chưa kiểm tra thì không cần chip: thẻ đã đủ thông tin -->
+                                                                <DataTrigger Binding="{Binding StateKey}" Value="unchecked">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </c:StatusChip.Style>
+                                                </c:StatusChip>
                                                 <Button Style="{StaticResource LinkButton}" Content="Xem lỗi" Margin="4,0,0,0"
                                                         Command="{Binding DataContext.ShowErrorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                                                         Visibility="{Binding IsProblem, Converter={StaticResource Vis}}" />
@@ -159,9 +170,7 @@
                                         </StackPanel>
 
                                         <!-- Giữa: mô tả, phiên bản (gập), lý do mờ, nguồn cài, lỗi -->
-                                        <StackPanel Margin="0,7,0,0">
-                                            <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" MaxHeight="30" TextTrimming="CharacterEllipsis"
-                                                       ToolTip="{Binding Description}" />
+                                        <StackPanel Margin="0,2,0,0">
                                             <TextBlock Text="{Binding UnavailableReason}" FontSize="11" Foreground="{StaticResource Text2Brush}" FontStyle="Italic" TextWrapping="Wrap" Margin="0,2,0,0"
                                                        Visibility="{Binding UnavailableReason, Converter={StaticResource NotEmpty}}" />
 
@@ -204,11 +213,6 @@
                         <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Command="{Binding ToggleTechCommand}" Content="Hiện/ẩn nguồn cài" />
                         <CheckBox IsChecked="{Binding RecommendedSelected}" Content="Chọn bộ khuyến nghị" FontSize="12" VerticalAlignment="Center" />
                     </DockPanel>
-                    <Border Style="{StaticResource Note}" Margin="12">
-                        <TextBlock Style="{StaticResource NoteText}">
-                            <Run Text="ⓘ  " /><Run Text="{Binding CatalogSource, Mode=OneWay}" /><Run Text=". Ưu tiên link chính thức có chữ ký số của hãng tin cậy (tải trước trong lúc cài app khác), dự phòng bằng WinGet; ứng dụng mờ chưa cài tự động được. Hủy giữa chừng sẽ dừng sau ứng dụng đang cài, không ép tắt trình cài đặt." />
-                        </TextBlock>
-                    </Border>
                 </StackPanel>
             </Border>
 
@@ -216,7 +220,6 @@
             <Border Style="{StaticResource Card}" VerticalAlignment="Top">
                 <StackPanel>
                     <TextBlock Text="Danh sách đã chọn" FontSize="13" FontWeight="ExtraBold" />
-                    <TextBlock Text="Cài lần lượt, im lặng, xác minh lại sau mỗi gói." FontSize="11" Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" Margin="0,6,0,0" />
                     <TextBlock Text="{Binding SelectedCountText}" FontSize="26" FontWeight="ExtraBold" Foreground="{StaticResource HeadingBrush}" Margin="0,8,0,0" />
                     <TextBlock Text="{Binding SkipNote}" FontSize="11" Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" Margin="0,2,0,8" />
 

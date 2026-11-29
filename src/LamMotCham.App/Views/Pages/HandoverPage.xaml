@@ -22,13 +22,17 @@
                     </StackPanel>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" />
-                        <TextBlock Text="{Binding Evidence}" Style="{StaticResource RowSub}" Visibility="{Binding Evidence, Converter={StaticResource NotEmpty}}" />
+                        <TextBlock x:Name="Sub" Text="{Binding Evidence}" Style="{StaticResource RowSub}" Visibility="{Binding Evidence, Converter={StaticResource NotEmpty}}" />
                     </StackPanel>
                 </DockPanel>
             </Border>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding RequiresManual}" Value="True">
                     <Setter TargetName="Tile" Property="Background" Value="{StaticResource TileGreenBrush}" />
+                </DataTrigger>
+                <!-- Chip bên phải đã ghi "Chưa kiểm tra": không lặp lại dòng phụ -->
+                <DataTrigger Binding="{Binding Evidence}" Value="Chưa kiểm tra">
+                    <Setter TargetName="Sub" Property="Visibility" Value="Collapsed" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -68,9 +72,6 @@
                     <TextBlock Text="PHẦN CỨNG — THỬ TAY RỒI XÁC NHẬN" Style="{StaticResource MiniLabel}" />
                     <ItemsControl ItemsSource="{Binding Hardware}" ItemTemplate="{StaticResource CheckRow}" Focusable="False" />
 
-                    <Border Style="{StaticResource Note}" Margin="0,12,0,0">
-                        <TextBlock Style="{StaticResource NoteText}" Text="ⓘ  Mục hệ thống do ứng dụng đọc và xác minh. Mục phần cứng cần kỹ thuật viên thử trực tiếp rồi bấm “Đã thử, đạt”." />
-                    </Border>
                 </StackPanel>
             </Border>
 

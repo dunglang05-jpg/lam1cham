@@ -73,27 +73,16 @@
                                        Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}, ConverterParameter=invert}" />
                         </StackPanel>
                     </Button>
-                    <Border Margin="2,12,2,10" Padding="13" CornerRadius="12" Background="#B3FFFFFF" BorderBrush="#E0E0E5" BorderThickness="1"
-                            Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}, ConverterParameter=invert}">
-                        <StackPanel>
-                            <TextBlock Text="Cần hỗ trợ?" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
-                            <TextBlock Text="Quy trình, trạng thái và nguyên tắc an toàn." FontSize="11" Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" Margin="0,4,0,9" />
-                            <Button Command="{Binding HelpCommand}" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}" AutomationProperties.Name="Mở trợ giúp">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border x:Name="Bd" Background="White" BorderBrush="#D9D9DE" BorderThickness="1" CornerRadius="7" Padding="9,6">
-                                            <TextBlock Text="Mở trợ giúp" FontSize="12" FontWeight="Medium" Foreground="{StaticResource PrimaryTextBrush}" HorizontalAlignment="Center" />
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Bd" Property="Background" Value="#F2F2F5" />
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
+                    <Button Style="{StaticResource SideButton}" Command="{Binding HelpCommand}" ToolTip="Quy trình, trạng thái và nguyên tắc an toàn" AutomationProperties.Name="Mở trợ giúp"
+                            Margin="0,0,0,8">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="24" Height="24" CornerRadius="6" Background="{Binding Source=info, Converter={StaticResource IconColor}}" Margin="0,0,10,0">
+                                <Image Source="{Binding Source=info, Converter={StaticResource Icon}, ConverterParameter=white}" Width="14" Height="14" Style="{StaticResource IconImage}" />
+                            </Border>
+                            <TextBlock Text="Trợ giúp" VerticalAlignment="Center"
+                                       Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}, ConverterParameter=invert}" />
                         </StackPanel>
-                    </Border>
+                    </Button>
                     <!-- Mô-đun "account": người đang đăng nhập + đăng xuất (phiên chỉ trong lần chạy này) -->
                     <DockPanel Margin="8,2,6,4" ToolTip="{Binding AccountRoleText}"
                                Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}, ConverterParameter=invert}">
@@ -161,12 +150,9 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- Thanh trên: đường dẫn trang, tìm tính năng, quyền -->
+            <!-- Thanh trên: tìm tính năng, quyền (bỏ đường dẫn trang vì trùng tiêu đề trang) -->
             <Border Grid.Row="0" Background="{StaticResource ToolbarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="24,0">
                 <DockPanel LastChildFill="False">
-                    <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource Text2Brush}">
-                        <Run Text="Không gian làm việc" /><Run Text="   ›   " /><Run Text="{Binding CurrentPageTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
-                    </TextBlock>
 
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                         <!-- Tìm tính năng: gõ, rồi bấm kết quả hoặc Enter để mở trang -->

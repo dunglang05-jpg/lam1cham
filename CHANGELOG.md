@@ -19,6 +19,13 @@ Ghi theo bản ứng dụng, chia theo mô-đun (xem `docs/decisions/QD-002-Cau-
   - thẻ phần mềm (khi đổi nhóm) và dòng tác vụ trong hộp tiến độ hiện ra lần lượt;
   - dải sáng trên thanh tiến trình chỉ chạy khi thanh đang hiện (đỡ tốn CPU khi ẩn);
   - tắt "Hiệu ứng động" trong Windows thì các hiệu ứng thanh, thẻ, thanh bên bỏ qua.
+- Giao diện gọn hơn (PO duyệt 30/11/2026, không thêm/bớt tính năng):
+  - tiêu đề trang chỉ còn tên trang; mô tả trang chuyển vào chú thích khi rê chuột; bỏ dòng "Không gian làm việc › …";
+  - dòng mô tả dưới từng mục (Tối ưu Windows, Dọn dẹp, Phần mềm, Tác vụ nhanh) chuyển vào chú thích khi rê chuột;
+  - bỏ các khung ghi chú "ⓘ" và chip nguyên tắc an toàn ở cuối trang; cảnh báo vẫn có trong hộp xác nhận trước khi chạy (ví dụ Thùng rác xóa vĩnh viễn), cảnh báo riêng từng mục vẫn hiện;
+  - bỏ chữ lặp: "Chưa kiểm tra" ở dòng phụ trang Bàn giao và chip "Chưa kiểm tra" trên thẻ phần mềm; dòng mã mô-đun trên thẻ Mô-đun (rê chuột để xem);
+  - Tổng quan: 4 ô số liệu của gói Một chạm gom thành một hàng gọn; bỏ câu giới thiệu lặp lại;
+  - thanh bên: thẻ "Cần hỗ trợ?" thay bằng một nút "Trợ giúp" như Nhật ký, Báo cáo.
 
 ## 1.2.0 — 29/11/2026
 

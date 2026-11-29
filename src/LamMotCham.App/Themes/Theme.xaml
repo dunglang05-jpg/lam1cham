@@ -598,29 +598,22 @@
         </Setter>
     </Style>
 
-    <!-- Tiêu đề trang (.page-heading): nhãn nhỏ, tiêu đề lớn + nhãn mô-đun, mô tả; nút ở bên phải -->
+    <!-- Tiêu đề trang gọn (1.2.1, PO duyệt làm gọn): chỉ tiêu đề + nút bên phải. Mô tả chuyển vào tooltip của tiêu đề;
+         nhãn nhỏ phía trên và nhãn "Mô-đun … · v…" bỏ (phiên bản xem ở trang Mô-đun & cập nhật). -->
     <Style TargetType="c:PageHeader">
-        <Setter Property="Margin" Value="0,0,0,12" />
+        <Setter Property="Margin" Value="0,0,0,14" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="c:PageHeader">
-                    <Grid>
+                    <Grid MinHeight="36">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel VerticalAlignment="Top">
-                            <TextBlock Text="{TemplateBinding Eyebrow}" Style="{StaticResource Eyebrow}" Margin="0,0,0,3" />
-                            <WrapPanel>
-                                <TextBlock Text="{TemplateBinding Heading}" Style="{StaticResource H1}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                <Border Style="{StaticResource GrayTag}">
-                                    <TextBlock Text="{TemplateBinding ModuleLabel}" Style="{StaticResource GrayTagText}" />
-                                </Border>
-                            </WrapPanel>
-                            <TextBlock Text="{TemplateBinding Description}" FontSize="12" Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                        </StackPanel>
-                        <ContentPresenter Grid.Column="1" VerticalAlignment="Top" Margin="16,4,0,0" />
+                        <TextBlock Text="{TemplateBinding Heading}" Style="{StaticResource H1}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                   ToolTip="{TemplateBinding Description}" ToolTipService.InitialShowDelay="600" />
+                        <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

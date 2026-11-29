@@ -40,7 +40,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type modules:AppModule}">
-                    <Border Style="{StaticResource Card}">
+                    <Border Style="{StaticResource Card}" ToolTip="{Binding Id}">
                         <StackPanel>
                             <DockPanel>
                                 <Border DockPanel.Dock="Right" Style="{StaticResource TagBlue}" VerticalAlignment="Top">
@@ -52,18 +52,11 @@
                             </DockPanel>
                             <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="ExtraBold" Margin="0,14,0,4" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{Binding Summary}" FontSize="12" Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" MinHeight="34" />
-                            <TextBlock FontSize="11" Foreground="{StaticResource Text2Brush}" Margin="0,8,0,0">
-                                <Run Text="{Binding Id, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" /><Run Text="  ·  " /><Run Text="{Binding KindText, Mode=OneWay}" />
-                            </TextBlock>
                         </StackPanel>
                     </Border>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <Border Style="{StaticResource Note}" Margin="0,15,0,0">
-            <TextBlock Style="{StaticResource NoteText}"
-                       Text="ⓘ  Ứng dụng không tải mã lệnh rời (DLL, script) từ máy chủ. Mô-đun mới đi cùng một bản EXE; danh mục phần mềm có thể cập nhật riêng dưới dạng dữ liệu có chữ ký, chỉ gồm gói đã được duyệt." />
-        </Border>
     </StackPanel>
 </UserControl>
