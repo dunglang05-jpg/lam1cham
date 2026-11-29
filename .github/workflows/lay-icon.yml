@@ -27,6 +27,8 @@ jobs:
 
       - name: Tải bộ cài và lấy icon
         shell: pwsh
+        env:
+          PYTHONUTF8: "1"
         run: |
           $ErrorActionPreference = 'Continue'
           New-Item -ItemType Directory -Force dl, out | Out-Null
@@ -43,6 +45,7 @@ jobs:
             wps         = 'winget:Kingsoft.WPSOffice'
             eset        = 'https://download.eset.com/com/eset/tools/installers/live_eav/latest/eset_nod32_antivirus_live_installer.exe'
             viber       = 'https://download.cdn.viber.com/desktop/windows/ViberSetup.exe'
+            kaspersky   = 'https://kaspersky.nts.com.vn/download/kaspersky_standard.exe'
           }
           $log = @()
           foreach ($k in $apps.Keys) {
@@ -73,6 +76,7 @@ jobs:
           }
           $log | Set-Content out\ket-qua.txt -Encoding utf8
           Get-Content out\ket-qua.txt
+          exit 0
 
       - name: Đẩy kết quả lên nhánh icon
         shell: pwsh
