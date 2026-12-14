@@ -184,6 +184,15 @@ internal static class AllPagesUi
                         Grid.SetColumn(frameView, 1);
                         frame.Children.Add(sidebar);
                         frame.Children.Add(frameView);
+                        // Cho khối chọn trên thanh bên (Motion.Highlight, chạy ở mức Loaded) đặt vào mục đang chọn rồi mới chụp.
+                        frame.Measure(new Size(w, h - 40));
+                        frame.Arrange(new Rect(0, 0, w, h - 40));
+                        frame.UpdateLayout();
+                        foreach (var list in FindAll<ItemsControl>(sidebar))
+                        {
+                            LamMotCham.App.Controls.Motion.PlaceNow(list);
+                        }
+
                         Save(frame, w, h - 40, Path.Combine(shots, $"khung-{w}x{h}-{(int)page}-{page}.png"));
                     }
                 }
@@ -230,6 +239,24 @@ internal static class AllPagesUi
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         using var file = File.Create(path);
         encoder.Save(file);
+    }
+
+    private static IEnumerable<T> FindAll<T>(DependencyObject root)
+        where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T match)
+            {
+                yield return match;
+            }
+
+            foreach (var inner in FindAll<T>(child))
+            {
+                yield return inner;
+            }
+        }
     }
 
     private static string? FindUp(string relative)

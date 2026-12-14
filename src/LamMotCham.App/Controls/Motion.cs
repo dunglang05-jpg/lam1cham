@@ -169,15 +169,22 @@ public static class Motion
     private static void Schedule(ItemsControl list, bool animate) =>
         _ = list.Dispatcher.InvokeAsync(() => Place(list, animate), DispatcherPriority.Loaded);
 
-    private static void Place(ItemsControl list, bool animate)
+    /// <summary>Đặt ngay khối chọn vào mục đang chọn, không hoạt ảnh (dùng khi vẽ giao diện ngoài màn hình, ví dụ ảnh chụp kiểm thử).</summary>
+    public static void PlaceNow(ItemsControl list)
     {
-        if (GetHighlight(list) is not { } pill || pill.Parent is not UIElement host || !list.IsVisible)
+        ArgumentNullException.ThrowIfNull(list);
+        Place(list, animate: false, offscreen: true);
+    }
+
+    private static void Place(ItemsControl list, bool animate, bool offscreen = false)
+    {
+        if (GetHighlight(list) is not { } pill || pill.Parent is not UIElement host || (!offscreen && !list.IsVisible))
         {
             return;
         }
 
         var selected = FindChecked(list);
-        if (selected is null || !selected.IsVisible)
+        if (selected is null || (!offscreen && !selected.IsVisible))
         {
             pill.Opacity = 0;
             return;

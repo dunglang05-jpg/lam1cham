@@ -213,7 +213,7 @@
                 <StackPanel>
                     <DockPanel>
                         <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="20" Background="{StaticResource PrimaryGradientBrush}" Margin="0,0,12,0" VerticalAlignment="Center">
-                            <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=check}" Width="20" Height="20" Style="{StaticResource IconImage}" />
+                            <Image Source="{Binding Source=check, Converter={StaticResource Icon}, ConverterParameter=white}" Width="20" Height="20" Style="{StaticResource IconImage}" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Danh sách đã chọn" FontSize="17" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" />

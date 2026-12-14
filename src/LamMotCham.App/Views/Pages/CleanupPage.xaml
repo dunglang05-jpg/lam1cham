@@ -46,7 +46,7 @@
                             <TextBlock Text="Chưa quét" Style="{StaticResource TagText}" />
                         </Border>
                     </StackPanel>
-                    <TextBlock Text="Có thể giải phóng khoảng" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Text3Brush}" Margin="0,8,0,0" />
+                    <TextBlock Text="Có thể giải phóng" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Text3Brush}" Margin="0,8,0,0" />
                     <TextBlock Text="{Binding TotalText}" FontSize="40" FontWeight="ExtraBold" Foreground="#1F5CE6" Margin="0,0,0,0" />
                     <TextBlock Text="{Binding ScannedAt}" FontSize="11" Foreground="{StaticResource Text2Brush}"
                                Visibility="{Binding Scanned, Converter={StaticResource Vis}}" />
