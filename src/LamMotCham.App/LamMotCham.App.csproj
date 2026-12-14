@@ -31,6 +31,7 @@
     <Resource Include="Assets\Fonts\*.ttf" />
     <Resource Include="Assets\Logos\*.png" />
     <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\hero-mot-cham.jpg" />
     <Resource Include="Assets\app.ico" />
   </ItemGroup>
 

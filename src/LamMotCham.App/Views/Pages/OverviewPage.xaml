@@ -13,45 +13,27 @@
             <!-- MỘT CHẠM -->
             <Border Style="{StaticResource CardFlush}" ClipToBounds="True">
                 <StackPanel>
-                    <!-- Dải xanh: tiêu đề + laptop vẽ bằng hình khối -->
-                    <Border Height="128" CornerRadius="16,16,0,0" Background="{StaticResource ReadinessBrush}" ClipToBounds="True">
-                        <Grid>
-                            <Ellipse Width="360" Height="360" Fill="#14FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-170,-90,0" IsHitTestVisible="False" />
-                            <Path Fill="#1AFFFFFF" Stretch="Fill" VerticalAlignment="Bottom" Height="56" IsHitTestVisible="False"
-                                  Data="M0,40 C120,0 260,60 420,20 C520,0 600,30 700,10 L700,60 L0,60 Z" />
-                            <!-- Laptop -->
-                            <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,26,10" Width="190" Height="112" IsHitTestVisible="False">
-                                <Border Width="150" Height="96" VerticalAlignment="Top" HorizontalAlignment="Center" CornerRadius="9,9,3,3" Background="#0E1B45" Padding="6">
-                                    <Border CornerRadius="4" ClipToBounds="True">
-                                        <Border.Background>
-                                            <RadialGradientBrush Center="0.42,0.72" GradientOrigin="0.42,0.72" RadiusX="0.9" RadiusY="0.95">
-                                                <GradientStop Color="#8FD0FF" Offset="0" />
-                                                <GradientStop Color="#2F6BFF" Offset="0.45" />
-                                                <GradientStop Color="#13287F" Offset="1" />
-                                            </RadialGradientBrush>
-                                        </Border.Background>
-                                        <Path Stroke="#66FFFFFF" StrokeThickness="2" Stretch="Fill" Margin="18,14,18,10"
-                                              Data="M0,60 C20,10 60,0 80,30 C95,55 120,50 140,10 M10,70 C40,30 70,40 90,60 C105,75 125,70 140,40" />
-                                    </Border>
-                                </Border>
-                                <Path VerticalAlignment="Bottom" Height="14" Stretch="Fill" Data="M12,0 L178,0 L190,10 C190,13 188,14 184,14 L6,14 C2,14 0,13 0,10 Z">
+                    <!-- Dải xanh: ảnh nền (laptop, sóng sáng — ChatGPT vẽ theo mẫu QĐ-014) + tiêu đề -->
+                    <Border Height="150" CornerRadius="16,16,0,0" ClipToBounds="True">
+                        <Border.Background>
+                            <ImageBrush ImageSource="pack://application:,,,/LamMotCham;component/Assets/hero-mot-cham.jpg" Stretch="UniformToFill" AlignmentX="Right" AlignmentY="Center" />
+                        </Border.Background>
+                        <StackPanel VerticalAlignment="Center" Margin="28,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M13,0 L0,18 L9,18 L6,32 L20,12 L11,12 Z" Width="22" Height="34" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center">
                                     <Path.Fill>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="#E7ECF6" Offset="0" />
-                                            <GradientStop Color="#A9B5CE" Offset="1" />
+                                            <GradientStop Color="#FFE27A" Offset="0" />
+                                            <GradientStop Color="#FFB020" Offset="1" />
                                         </LinearGradientBrush>
                                     </Path.Fill>
                                 </Path>
-                            </Grid>
-                            <StackPanel VerticalAlignment="Center" Margin="26,0,220,0">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=bolt}" Width="26" Height="26" Style="{StaticResource IconImage}" Margin="0,0,8,0" />
-                                    <TextBlock Text="MỘT CHẠM" FontSize="24" FontWeight="ExtraBold" FontStyle="Italic" Foreground="White" VerticalAlignment="Center" />
-                                </StackPanel>
-                                <TextBlock Text="Thiết lập đầy đủ — sẵn sàng sử dụng" FontSize="15" FontWeight="SemiBold" FontStyle="Italic" Foreground="#E3EEFF" Margin="0,4,0,0"
-                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock FontSize="30" FontWeight="ExtraBold" FontStyle="Italic" Foreground="White" VerticalAlignment="Center">
+                                    <Run Text="MỘT CHẠM" /><Run Text="  ·  Thiết lập đầy đủ" FontSize="24" FontWeight="Bold" />
+                                </TextBlock>
                             </StackPanel>
-                        </Grid>
+                            <TextBlock Text="Cài phần mềm, tối ưu Windows, dọn dẹp và kiểm tra — một lần bấm" FontSize="14" Foreground="#E6EFFF" Margin="32,6,0,0" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
                     </Border>
 
                     <StackPanel Margin="20,16,20,18">
@@ -64,13 +46,13 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:SetupLine}">
-                                    <Border x:Name="Stat" Background="{StaticResource TileBlueBrush}" CornerRadius="12" Padding="12,10">
+                                    <Border x:Name="Stat" Background="{StaticResource TileBlueBrush}" CornerRadius="14" Padding="14,12">
                                         <DockPanel>
-                                            <Image DockPanel.Dock="Left" Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="26" Height="26" Style="{StaticResource IconImage}"
-                                                   Margin="0,0,10,0" VerticalAlignment="Center" />
+                                            <Image DockPanel.Dock="Left" Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="30" Height="30" Style="{StaticResource IconImage}"
+                                                   Margin="0,0,12,0" VerticalAlignment="Center" />
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Count}" FontSize="22" FontWeight="ExtraBold" Foreground="{StaticResource HeadingBrush}" />
-                                                <TextBlock Text="{Binding Text}" FontSize="11" Foreground="{StaticResource Text3Brush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text}" />
+                                                <TextBlock Text="{Binding Count}" FontSize="26" FontWeight="ExtraBold" Foreground="{StaticResource HeadingBrush}" />
+                                                <TextBlock Text="{Binding Text}" FontSize="12" Foreground="{StaticResource Text3Brush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text}" />
                                             </StackPanel>
                                         </DockPanel>
                                     </Border>
@@ -102,9 +84,9 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type vm:TaskRowViewModel}">
-                                        <Border Width="64" Height="64" CornerRadius="12" Background="White" BorderBrush="#E2E8F3" BorderThickness="1" Margin="0,0,8,8" ToolTip="{Binding Name}">
+                                        <Border Width="70" Height="70" CornerRadius="14" Background="White" BorderBrush="#E2E8F3" BorderThickness="1" Margin="0,0,8,8" ToolTip="{Binding Name}">
                                             <StackPanel VerticalAlignment="Center">
-                                                <Image Width="28" Height="28" Style="{StaticResource IconImage}">
+                                                <Image Width="32" Height="32" Style="{StaticResource IconImage}">
                                                     <Image.Source>
                                                         <MultiBinding Converter="{StaticResource LogoOrIcon}">
                                                             <Binding Path="LogoKey" />
@@ -112,7 +94,7 @@
                                                         </MultiBinding>
                                                     </Image.Source>
                                                 </Image>
-                                                <TextBlock Text="{Binding Name}" FontSize="10" FontWeight="Medium" Foreground="{StaticResource Text3Brush}" HorizontalAlignment="Center"
+                                                <TextBlock Text="{Binding ShortName}" FontSize="11" FontWeight="Medium" Foreground="{StaticResource Text3Brush}" HorizontalAlignment="Center"
                                                            TextTrimming="CharacterEllipsis" Margin="4,4,4,0" />
                                             </StackPanel>
                                         </Border>
@@ -128,13 +110,13 @@
                                     AutomationProperties.Name="Bắt đầu thiết lập đầy đủ">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
-                                        <Border x:Name="Bd" Background="{StaticResource PrimaryGradientBrush}" CornerRadius="14" Padding="26,0" Height="52">
+                                        <Border x:Name="Bd" Background="{StaticResource PrimaryGradientBrush}" CornerRadius="14" Padding="30,0" Height="56">
                                             <Border.Effect>
                                                 <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.28" Color="#1F6BF0" />
                                             </Border.Effect>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                 <Path Data="M0,0 L14,8 L0,16 Z" Fill="White" Width="14" Height="16" Margin="0,0,12,0" VerticalAlignment="Center" />
-                                                <TextBlock Text="Bắt đầu thiết lập đầy đủ" FontSize="16" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                                                <TextBlock Text="Bắt đầu thiết lập đầy đủ" FontSize="18" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </Border>
                                         <ControlTemplate.Triggers>
@@ -167,7 +149,7 @@
                         <Border Style="{StaticResource IconTile}" Width="40" Height="40" Margin="0,0,12,0">
                             <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=laptop}" Width="22" Height="22" Style="{StaticResource IconImage}" />
                         </Border>
-                        <TextBlock Text="Thông tin máy" FontSize="19" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" VerticalAlignment="Center" />
+                        <TextBlock Text="Thông tin máy" FontSize="21" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" VerticalAlignment="Center" />
                     </StackPanel>
                     <Button Style="{StaticResource SecondaryButton}" Command="{Binding Machine.CheckCommand}" Margin="0,14,0,8" MinHeight="40" HorizontalAlignment="Stretch"
                             AutomationProperties.Name="{Binding Machine.CheckButtonText}">
@@ -215,7 +197,7 @@
                     <Border DockPanel.Dock="Left" Style="{StaticResource IconTile}" Width="40" Height="40" Margin="0,0,12,0">
                         <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=bolt}" Width="22" Height="22" Style="{StaticResource IconImage}" />
                     </Border>
-                    <TextBlock Text="Tác vụ nhanh" FontSize="19" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="Tác vụ nhanh" FontSize="21" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" VerticalAlignment="Center" />
                 </DockPanel>
                 <ItemsControl ItemsSource="{Binding OtherPacks}" Focusable="False" AutomationProperties.Name="Gói thiết lập">
                     <ItemsControl.ItemsPanel>
@@ -235,8 +217,8 @@
                                             <Image Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="26" Height="26" Style="{StaticResource IconImage}" />
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{Binding Description}" FontSize="12" Foreground="{StaticResource Text3Brush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                            <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Description}" FontSize="13" Foreground="{StaticResource Text3Brush}" TextWrapping="Wrap" Margin="0,3,0,0" />
                                         </StackPanel>
                                     </DockPanel>
                                     <Button Style="{StaticResource SecondaryButton}" Command="{Binding StartCommand}" MinHeight="38" Padding="22,0" Margin="0,14,0,0"

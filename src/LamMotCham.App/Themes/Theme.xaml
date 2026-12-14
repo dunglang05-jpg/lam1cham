@@ -131,7 +131,7 @@
 
     <!-- Chữ: không dưới 11 px cho thông tin cần đọc -->
     <Style x:Key="H1" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="26" />
+        <Setter Property="FontSize" Value="30" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{StaticResource HeadingBrush}" />
     </Style>
@@ -409,11 +409,11 @@
     <!-- Mục điều hướng trên thanh bên sáng: đang chọn = nền xanh hệ thống, chữ trắng -->
     <Style x:Key="NavButton" TargetType="RadioButton">
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
-        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Foreground" Value="{StaticResource NavTextBrush}" />
-        <Setter Property="Height" Value="44" />
-        <Setter Property="Margin" Value="0,1" />
+        <Setter Property="Height" Value="48" />
+        <Setter Property="Margin" Value="0,2" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
         <Setter Property="Template">
@@ -472,10 +472,10 @@
     <!-- Nút phụ trên thanh bên (Nhật ký, Báo cáo, Đăng xuất) -->
     <Style x:Key="SideButton" TargetType="Button">
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
-        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Foreground" Value="{StaticResource NavTextBrush}" />
-        <Setter Property="Height" Value="38" />
+        <Setter Property="Height" Value="42" />
         <Setter Property="Margin" Value="0,1" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />

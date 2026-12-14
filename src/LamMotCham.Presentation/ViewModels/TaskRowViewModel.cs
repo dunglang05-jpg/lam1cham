@@ -45,6 +45,26 @@ public sealed class TaskRowViewModel : ObservableObject
 
     public string Name => Entry.Module.Descriptor.DisplayName;
 
+    /// <summary>Tên ngắn dưới ô logo (1.3.0): bỏ tên hãng đứng trước rồi lấy từ đầu — "Google Chrome" → "Chrome", "Foxit PDF Reader" → "Foxit".</summary>
+    public string ShortName
+    {
+        get
+        {
+            var name = Name.Trim();
+            foreach (var vendor in new[] { "Google ", "Microsoft ", "Adobe " })
+            {
+                if (name.StartsWith(vendor, StringComparison.OrdinalIgnoreCase) && name.Length > vendor.Length)
+                {
+                    name = name[vendor.Length..];
+                    break;
+                }
+            }
+
+            var space = name.IndexOf(' ', StringComparison.Ordinal);
+            return space > 0 ? name[..space] : name;
+        }
+    }
+
     public string Description => Entry.Description;
 
     public string IconKey => Entry.IconKey;
