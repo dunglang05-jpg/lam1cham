@@ -32,6 +32,9 @@ public sealed class HandoverViewModel : ObservableObject
 
     private readonly MainViewModel _main;
     private bool _issuesReviewed;
+    private int _passCount;
+    private int _attentionCount;
+    private int _uncheckedCount;
     private double _passPercent;
     private string _passText = "0%";
     private string _checklistText = "";
@@ -102,6 +105,13 @@ public sealed class HandoverViewModel : ObservableObject
 
     public string SummaryUnchecked { get => _summaryUnchecked; private set => Set(ref _summaryUnchecked, value); }
 
+    /// <summary>Số mục theo trạng thái — cho 3 ô đếm của thẻ Tóm tắt bàn giao (1.3.0).</summary>
+    public int PassCount { get => _passCount; private set => Set(ref _passCount, value); }
+
+    public int AttentionCount { get => _attentionCount; private set => Set(ref _attentionCount, value); }
+
+    public int UncheckedCount { get => _uncheckedCount; private set => Set(ref _uncheckedCount, value); }
+
     public double PassPercent { get => _passPercent; private set => Set(ref _passPercent, value); }
 
     public string PassText { get => _passText; private set => Set(ref _passText, value); }
@@ -157,6 +167,9 @@ public sealed class HandoverViewModel : ObservableObject
         SummaryPass = keys.Count(k => k == "pass") + " Đạt";
         SummaryAttention = keys.Count(k => k is "attention" or "failed") + " Cần chú ý";
         SummaryUnchecked = keys.Count(k => k is "unchecked" or "manual" or "pending") + " Chưa kiểm tra";
+        PassCount = keys.Count(k => k == "pass");
+        AttentionCount = keys.Count(k => k is "attention" or "failed");
+        UncheckedCount = keys.Count(k => k is "unchecked" or "manual" or "pending");
 
         // Vòng tròn "Tóm tắt bàn giao": tỷ lệ mục đạt trên tổng (điều kiện + kiểm tra hệ thống + phần cứng).
         var pass = keys.Count(k => k == "pass");

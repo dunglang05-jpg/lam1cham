@@ -255,7 +255,7 @@
                     <Button Style="{StaticResource PrimaryButton}" Command="{Binding InstallCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,16,0,0"
                             MinHeight="48" FontSize="15">
                         <StackPanel Orientation="Horizontal">
-                            <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=download}" Width="16" Height="16" Style="{StaticResource IconImage}" Margin="0,0,7,0" />
+                            <Image Source="{Binding Source=download, Converter={StaticResource Icon}, ConverterParameter=white}" Width="16" Height="16" Style="{StaticResource IconImage}" Margin="0,0,7,0" />
                             <TextBlock Text="{Binding InstallLabel}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </Button>

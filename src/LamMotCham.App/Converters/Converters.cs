@@ -19,8 +19,34 @@ public sealed class IconConverter : IValueConverter
 
     public static ImageSource? Get(string? key) => Get(key, white: false);
 
+    /// <summary>
+    /// 1.3.0 (QĐ-014): icon màu Fluent Emoji (Microsoft, MIT — Assets/Icons/FluentEmoji-LICENSE.txt) cho nội dung trang.
+    /// Icon trắng (thanh bên, trên nút màu) vẫn là nét mảnh.
+    /// </summary>
+    private static readonly HashSet<string> ColorIcons = new(StringComparer.OrdinalIgnoreCase) { "alert","archive","badge","battery","bolt","broom","camera","chat","clipboard","clock","disk","doc","download","eye","folder","gear","globe","history","home","info","keyboard","laptop","list","listcheck","lock","mic","monitor","pie","plug","puzzle","report","shield","sparkle","speaker","store","trash","user","video","wifi","xcircle" };
+
     public static ImageSource Get(string? key, bool white)
     {
+        if (!white && key is not null && ColorIcons.Contains(key))
+        {
+            lock (Gate)
+            {
+                if (!Cache.TryGetValue(key + "|c", out var color))
+                {
+                    var bitmap = new System.Windows.Media.Imaging.BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.UriSource = new Uri("pack://application:,,,/LamMotCham;component/Assets/Icons/" + key.ToLowerInvariant() + ".png", UriKind.Absolute);
+                    bitmap.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                    bitmap.EndInit();
+                    bitmap.Freeze();
+                    color = bitmap;
+                    Cache[key + "|c"] = color;
+                }
+
+                return color;
+            }
+        }
+
         var glyph = Resolve(ref key);
         var cacheKey = white ? key + "|w" : key!;
         lock (Gate)

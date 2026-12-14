@@ -27,16 +27,20 @@
                     </Button>
                     <Button Style="{StaticResource PrimaryButton}" Command="{Binding CleanCommand}" MinHeight="46" Margin="0,10,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=broom}" Width="17" Height="17" Style="{StaticResource IconImage}" Margin="0,0,8,0" />
+                            <Image Source="{Binding Source=broom, Converter={StaticResource Icon}, ConverterParameter=white}" Width="17" Height="17" Style="{StaticResource IconImage}" Margin="0,0,8,0" />
                             <TextBlock Text="{Binding CleanLabel}" FontSize="14" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
-                <c:RingProgress DockPanel.Dock="Left" Value="{Binding SelectedPercent}" Text="{Binding SelectedShort}" Width="112" Height="112" Margin="0,0,22,0">
-                    <c:RingProgress.RingBrush>
-                        <SolidColorBrush Color="#1F6BF0" />
-                    </c:RingProgress.RingBrush>
-                </c:RingProgress>
+                <Grid DockPanel.Dock="Left" Width="128" Height="128" Margin="0,0,24,0" ToolTip="{Binding SelectedShort}">
+                    <c:RingProgress Value="{Binding SelectedPercent}" Text="" Width="128" Height="128">
+                        <c:RingProgress.RingBrush>
+                            <SolidColorBrush Color="#1F6BF0" />
+                        </c:RingProgress.RingBrush>
+                    </c:RingProgress>
+                    <!-- Cây chổi giữa vòng (như mẫu QĐ-014) -->
+                    <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=broom}" Width="58" Height="58" Style="{StaticResource IconImage}" />
+                </Grid>
                 <StackPanel VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
                         <Border Style="{StaticResource TagGreen}" Visibility="{Binding Scanned, Converter={StaticResource Vis}}">

@@ -7,29 +7,26 @@
     <UserControl.Resources>
         <!-- Một dòng kiểm tra: icon, tên, bằng chứng, trạng thái, nút thử tay -->
         <DataTemplate x:Key="CheckRow" DataType="{x:Type vm:TaskRowViewModel}">
-            <Border Style="{StaticResource SettingRow}" Padding="0,9">
+            <Border Style="{StaticResource SettingRow}" Padding="4,8">
                 <DockPanel Background="Transparent" ToolTip="{Binding Evidence}">
-                    <Border x:Name="Tile" DockPanel.Dock="Left" Width="38" Height="38" CornerRadius="11" Background="{Binding IconKey, Converter={StaticResource IconTint}}" Margin="0,0,12,0">
-                        <Image Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="20" Height="20" Style="{StaticResource IconImage}" />
+                    <Border x:Name="Tile" DockPanel.Dock="Left" Width="34" Height="34" Background="Transparent" Margin="0,0,14,0">
+                        <Image Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="26" Height="26" Style="{StaticResource IconImage}" />
                     </Border>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
                         <Button Style="{StaticResource LinkButton}" Content="Xem lỗi"
                                 Command="{Binding DataContext.ShowErrorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                                 Visibility="{Binding IsProblem, Converter={StaticResource Vis}}" />
-                        <Button Style="{StaticResource OutlinePrimaryButton}" Content="{Binding ManualButtonText}" Command="{Binding ToggleManualCommand}" MinHeight="28" Padding="10,0" Margin="0,0,6,0"
+                        <Button Style="{StaticResource OutlinePrimaryButton}" Content="{Binding ManualButtonText}" Command="{Binding ToggleManualCommand}" MinHeight="30" Padding="14,0" Margin="0,0,8,0"
                                 Visibility="{Binding ShowManualButton, Converter={StaticResource Vis}}" />
-                        <c:StatusChip State="{Binding StateKey}" Text="{Binding StateText}" Height="22" />
+                        <c:StatusChip State="{Binding StateKey}" Text="{Binding StateText}" Height="28" MinWidth="104" />
                     </StackPanel>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" />
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" FontSize="15" FontWeight="SemiBold" />
                         <TextBlock x:Name="Sub" Text="{Binding Evidence}" Style="{StaticResource RowSub}" Visibility="{Binding Evidence, Converter={StaticResource NotEmpty}}" />
                     </StackPanel>
                 </DockPanel>
             </Border>
             <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding RequiresManual}" Value="True">
-                    <Setter TargetName="Tile" Property="Background" Value="{StaticResource TileGreenBrush}" />
-                </DataTrigger>
                 <!-- Chip bên phải đã ghi "Chưa kiểm tra": không lặp lại dòng phụ -->
                 <DataTrigger Binding="{Binding Evidence}" Value="Chưa kiểm tra">
                     <Setter TargetName="Sub" Property="Visibility" Value="Collapsed" />
@@ -37,10 +34,16 @@
             </DataTemplate.Triggers>
         </DataTemplate>
         <Style x:Key="MiniLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="10" />
-            <Setter Property="FontWeight" Value="ExtraBold" />
-            <Setter Property="Foreground" Value="#75849A" />
-            <Setter Property="Margin" Value="0,14,0,2" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="#1F4FB8" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style x:Key="GroupBand" TargetType="Border">
+            <Setter Property="Background" Value="#EAF1FF" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="Margin" Value="0,14,0,4" />
         </Style>
     </UserControl.Resources>
 
@@ -49,27 +52,30 @@
                       Description="Bấm “Bắt đầu kiểm tra” để kiểm tra Windows, bảo mật, driver, pin; phần cứng thử tay rồi xác nhận.">
             <Button Style="{StaticResource PrimaryButton}" Command="{Binding RecheckCommand}">
                 <StackPanel Orientation="Horizontal">
-                    <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=shield}" Width="16" Height="16" Style="{StaticResource IconImage}" Margin="0,0,7,0" />
+                    <Image Source="{Binding Source=shield, Converter={StaticResource Icon}, ConverterParameter=white}" Width="16" Height="16" Style="{StaticResource IconImage}" Margin="0,0,7,0" />
                     <TextBlock Text="Bắt đầu kiểm tra" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
         </c:PageHeader>
 
-        <c:SplitPanel SideWidth="340" StackBelow="860" Gap="15">
+        <c:SplitPanel SideWidth="420" StackBelow="900" Gap="16">
             <!-- Danh sách kiểm tra -->
             <Border Style="{StaticResource Card}" VerticalAlignment="Top">
                 <StackPanel>
                     <DockPanel Margin="0,0,0,12">
-                        <Border DockPanel.Dock="Right" Style="{StaticResource TagBlue}">
-                            <TextBlock Text="{Binding ChecklistText}" Style="{StaticResource TagBlueText}" />
+                        <Border DockPanel.Dock="Right" Background="#E6F7EC" CornerRadius="12" Padding="14,6" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ChecklistText}" FontSize="14" FontWeight="Bold" Foreground="#1B7F3C" />
                         </Border>
-                        <TextBlock Text="Danh sách kiểm tra" FontSize="17" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" VerticalAlignment="Center" />
+                        <Border DockPanel.Dock="Left" Style="{StaticResource IconTile}" Width="40" Height="40" Margin="0,0,12,0">
+                            <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=clipboard}" Width="24" Height="24" Style="{StaticResource IconImage}" />
+                        </Border>
+                        <TextBlock Text="Danh sách kiểm tra" FontSize="20" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" VerticalAlignment="Center" />
                     </DockPanel>
-                    <ProgressBar Style="{StaticResource MeterBar}" Height="7" c:Motion.Value="{Binding PassPercent, Mode=OneWay}" />
+                    <ProgressBar Style="{StaticResource MeterBar}" Height="12" Foreground="#2BB24C" c:Motion.Value="{Binding PassPercent, Mode=OneWay}" />
 
-                    <TextBlock Text="HỆ THỐNG" Style="{StaticResource MiniLabel}" />
+                    <Border Style="{StaticResource GroupBand}"><TextBlock Text="HỆ THỐNG" Style="{StaticResource MiniLabel}" /></Border>
                     <ItemsControl ItemsSource="{Binding SystemChecks}" ItemTemplate="{StaticResource CheckRow}" Focusable="False" />
-                    <TextBlock Text="PHẦN CỨNG — THỬ TAY RỒI XÁC NHẬN" Style="{StaticResource MiniLabel}" />
+                    <Border Style="{StaticResource GroupBand}"><TextBlock Text="PHẦN CỨNG — THỬ TAY RỒI XÁC NHẬN" Style="{StaticResource MiniLabel}" /></Border>
                     <ItemsControl ItemsSource="{Binding Hardware}" ItemTemplate="{StaticResource CheckRow}" Focusable="False" />
 
                 </StackPanel>
@@ -78,20 +84,49 @@
             <!-- Tóm tắt bàn giao -->
             <Border Style="{StaticResource Card}" VerticalAlignment="Top">
                 <StackPanel>
-                    <TextBlock Text="Tóm tắt bàn giao" FontSize="17" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" />
-                    <c:RingProgress Value="{Binding PassPercent}" Text="{Binding PassText}" Width="76" Height="76" HorizontalAlignment="Center" Margin="0,16,0,12">
-                        <c:RingProgress.RingBrush>
-                            <SolidColorBrush Color="#34C759" />
-                        </c:RingProgress.RingBrush>
-                    </c:RingProgress>
-                    <TextBlock Text="{Binding SummaryTitle}" FontSize="14" FontWeight="ExtraBold" HorizontalAlignment="Center" />
-                    <WrapPanel HorizontalAlignment="Center" Margin="0,8,0,8">
-                        <c:StatusChip State="pass" Text="{Binding SummaryPass}" Height="22" Margin="0,0,6,4" />
-                        <c:StatusChip State="attention" Text="{Binding SummaryAttention}" Height="22" Margin="0,0,6,4" />
-                        <c:StatusChip State="unchecked" Text="{Binding SummaryUnchecked}" Height="22" Margin="0,0,0,4" />
-                    </WrapPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource IconTile}" Width="40" Height="40" Margin="0,0,12,0">
+                            <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=report}" Width="24" Height="24" Style="{StaticResource IconImage}" />
+                        </Border>
+                        <TextBlock Text="Tóm tắt bàn giao" FontSize="20" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <DockPanel Margin="0,16,0,6">
+                        <c:RingProgress DockPanel.Dock="Left" Value="{Binding PassPercent}" Text="{Binding PassText}" Width="120" Height="120" Margin="0,0,16,0">
+                            <c:RingProgress.RingBrush>
+                                <SolidColorBrush Color="#2BB24C" />
+                            </c:RingProgress.RingBrush>
+                        </c:RingProgress>
+                        <StackPanel VerticalAlignment="Center">
+                            <Border Background="{StaticResource WarningTintBrush}" CornerRadius="10" Padding="10,6" HorizontalAlignment="Left" Margin="0,0,0,10">
+                                <TextBlock Text="{Binding SummaryTitle}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource WarningTextBrush}" TextWrapping="Wrap" />
+                            </Border>
+                            <UniformGrid Columns="3">
+                                <Border Background="#E8F7EE" CornerRadius="10" Padding="4,8" Margin="0,0,6,0">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=listcheck}" Width="18" Height="18" Style="{StaticResource IconImage}" />
+                                        <TextBlock Text="{Binding PassCount}" FontSize="20" FontWeight="ExtraBold" HorizontalAlignment="Center" />
+                                        <TextBlock Text="Đạt" FontSize="11" Foreground="{StaticResource Text3Brush}" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#FFF4E0" CornerRadius="10" Padding="4,8" Margin="0,0,6,0">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=alert}" Width="18" Height="18" Style="{StaticResource IconImage}" />
+                                        <TextBlock Text="{Binding AttentionCount}" FontSize="20" FontWeight="ExtraBold" HorizontalAlignment="Center" />
+                                        <TextBlock Text="Cần chú ý" FontSize="11" Foreground="{StaticResource Text3Brush}" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#EEF1F6" CornerRadius="10" Padding="4,8">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=clock}" Width="18" Height="18" Style="{StaticResource IconImage}" />
+                                        <TextBlock Text="{Binding UncheckedCount}" FontSize="20" FontWeight="ExtraBold" HorizontalAlignment="Center" />
+                                        <TextBlock Text="Chưa kiểm tra" FontSize="11" Foreground="{StaticResource Text3Brush}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                        </StackPanel>
+                    </DockPanel>
 
-                    <TextBlock Text="ĐIỀU KIỆN BÀN GIAO" Style="{StaticResource MiniLabel}" />
+                    <Border Style="{StaticResource GroupBand}"><TextBlock Text="ĐIỀU KIỆN BÀN GIAO" Style="{StaticResource MiniLabel}" /></Border>
                     <ItemsControl ItemsSource="{Binding Conditions}" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:ConditionViewModel}">
@@ -101,7 +136,7 @@
                                             <Button Style="{StaticResource LinkButton}" Content="Xem"
                                                     Command="{Binding DataContext.ReviewIssuesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     Visibility="{Binding CanReview, Converter={StaticResource Vis}}" />
-                                            <c:StatusChip State="{Binding StateKey}" Height="22" />
+                                            <c:StatusChip State="{Binding StateKey}" Height="28" />
                                         </StackPanel>
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Title}" Style="{StaticResource RowTitle}" />
@@ -113,9 +148,10 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding CreateReportCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,15,0,0">
+                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding CreateReportCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,16,0,0"
+                            MinHeight="50" FontSize="16">
                         <StackPanel Orientation="Horizontal">
-                            <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=report}" Width="16" Height="16" Style="{StaticResource IconImage}" Margin="0,0,7,0" />
+                            <Image Source="{Binding Source=report, Converter={StaticResource Icon}, ConverterParameter=white}" Width="16" Height="16" Style="{StaticResource IconImage}" Margin="0,0,7,0" />
                             <TextBlock Text="Tạo báo cáo bàn giao" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>

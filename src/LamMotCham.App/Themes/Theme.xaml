@@ -100,7 +100,7 @@
     <SolidColorBrush x:Key="TileRoseBrush" Color="#FFEBEF" />
 
     <!-- Inter nhúng trong ứng dụng (Assets/Fonts, OFL). Thiếu thì lùi về Segoe UI. -->
-    <FontFamily x:Key="UiFont">/LamMotCham;component/Assets/Fonts/#Inter, Segoe UI, Arial</FontFamily>
+    <FontFamily x:Key="UiFont">/LamMotCham;component/Assets/Fonts/#Be Vietnam Pro, Segoe UI, Arial</FontFamily>
     <FontFamily x:Key="GlyphFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
     <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
 
