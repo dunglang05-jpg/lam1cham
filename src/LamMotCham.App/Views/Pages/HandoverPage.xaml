@@ -22,15 +22,10 @@
                     </StackPanel>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" FontSize="15" FontWeight="SemiBold" />
-                        <TextBlock x:Name="Sub" Text="{Binding Evidence}" Style="{StaticResource RowSub}" Visibility="{Binding Evidence, Converter={StaticResource NotEmpty}}" />
                     </StackPanel>
                 </DockPanel>
             </Border>
             <DataTemplate.Triggers>
-                <!-- Chip bên phải đã ghi "Chưa kiểm tra": không lặp lại dòng phụ -->
-                <DataTrigger Binding="{Binding Evidence}" Value="Chưa kiểm tra">
-                    <Setter TargetName="Sub" Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
         <Style x:Key="MiniLabel" TargetType="TextBlock">
@@ -130,7 +125,7 @@
                     <ItemsControl ItemsSource="{Binding Conditions}" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:ConditionViewModel}">
-                                <Border Style="{StaticResource SettingRow}" Padding="0,8">
+                                <Border Style="{StaticResource SettingRow}" Padding="2,10">
                                     <DockPanel Background="Transparent" ToolTip="{Binding Evidence}">
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
                                             <Button Style="{StaticResource LinkButton}" Content="Xem"
@@ -139,8 +134,7 @@
                                             <c:StatusChip State="{Binding StateKey}" Height="28" />
                                         </StackPanel>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Title}" Style="{StaticResource RowTitle}" />
-                                            <TextBlock Text="{Binding Evidence}" Style="{StaticResource RowSub}" />
+                                            <TextBlock Text="{Binding Title}" Style="{StaticResource RowTitle}" FontSize="14" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>

@@ -20,6 +20,12 @@
     <SolidColorBrush x:Key="Text2Brush" Color="#6B7591" />
     <SolidColorBrush x:Key="Text3Brush" Color="#515154" />
     <SolidColorBrush x:Key="BackgroundBrush" Color="#F1F5FC" />
+    <!-- 1.3.0: nền vùng nội dung xanh rất nhạt, chuyển màu nhẹ như mẫu -->
+    <LinearGradientBrush x:Key="ContentBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#EEF3FD" Offset="0" />
+        <GradientStop Color="#F5F7FC" Offset="0.55" />
+        <GradientStop Color="#EEEFFC" Offset="1" />
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="SubtleBrush" Color="#FAFAFC" />
     <SolidColorBrush x:Key="LineBrush" Color="#E5E5EA" />
@@ -202,9 +208,15 @@
 
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-        <Setter Property="BorderBrush" Value="#E2E8F3" />
+        <Setter Property="BorderBrush" Value="#E6ECF6" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="CornerRadius" Value="18" />
+        <!-- Bóng mềm như mẫu: nhẹ, rộng, lệch xuống dưới -->
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.07" Color="#1E3A8A" RenderingBias="Performance" />
+            </Setter.Value>
+        </Setter>
         <Setter Property="Padding" Value="16,14" />
     </Style>
     <Style x:Key="CardFlush" TargetType="Border" BasedOn="{StaticResource Card}">

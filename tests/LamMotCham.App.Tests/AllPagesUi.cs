@@ -177,7 +177,7 @@ internal static class AllPagesUi
                         var frameView = views[pageVm.GetType()]();
                         frameView.DataContext = pageVm;
                         frameView.Margin = new Thickness(26, 18, 26, 18);
-                        var frame = new Grid { Background = (Brush)Application.Current.FindResource("BackgroundBrush") };
+                        var frame = new Grid { Background = (Brush)Application.Current.FindResource("ContentBackgroundBrush") };
                         frame.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(244) });
                         frame.ColumnDefinitions.Add(new ColumnDefinition());
                         var sidebar = new Sidebar { DataContext = vm };

@@ -101,13 +101,13 @@ public partial class MainWindow : Window
 
         // Màn hình thấp: thanh trên thấp hơn, ẩn chân trang, lề nhỏ.
         var shortScreen = effectiveHeight < ShortBelowHeight;
-        TopBarRow.Height = new GridLength(shortScreen ? 52 : 58);
-        Footer.Visibility = shortScreen ? Visibility.Collapsed : Visibility.Visible;
+        // 1.3.0: không còn thanh trên và chân trang (gọn như mẫu QĐ-014); phiên bản xem ở ô tài khoản.
+        Footer.Visibility = Visibility.Collapsed;
         PageHost.Margin = (compact, shortScreen) switch
         {
             (true, _) => new Thickness(14),
             (false, true) => new Thickness(18, 14, 18, 14),
-            _ => new Thickness(20),
+            _ => new Thickness(26, 20, 26, 20),
         };
     }
 }
