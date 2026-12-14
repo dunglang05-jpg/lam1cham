@@ -172,6 +172,19 @@ internal static class AllPagesUi
                         var view = views[pageVm.GetType()]();
                         view.DataContext = pageVm;
                         Save(view, w - 260, h - 70, Path.Combine(shots, $"{w}x{h}-{(int)page}-{page}.png"));
+
+                        // 1.3.0: cả khung (thanh bên + trang) để soát bố cục chung như khi mở ứng dụng.
+                        var frameView = views[pageVm.GetType()]();
+                        frameView.DataContext = pageVm;
+                        frameView.Margin = new Thickness(26, 18, 26, 18);
+                        var frame = new Grid { Background = (Brush)Application.Current.FindResource("BackgroundBrush") };
+                        frame.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(244) });
+                        frame.ColumnDefinitions.Add(new ColumnDefinition());
+                        var sidebar = new Sidebar { DataContext = vm };
+                        Grid.SetColumn(frameView, 1);
+                        frame.Children.Add(sidebar);
+                        frame.Children.Add(frameView);
+                        Save(frame, w, h - 40, Path.Combine(shots, $"khung-{w}x{h}-{(int)page}-{page}.png"));
                     }
                 }
 

@@ -16,10 +16,10 @@
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                        <Border Style="{StaticResource IconTile}" Width="32" Height="32" CornerRadius="9" Margin="0,0,10,0">
+                        <Border Style="{StaticResource IconTile}" Width="40" Height="40" CornerRadius="11" Margin="0,0,12,0">
                             <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=disk}" Width="18" Height="18" Style="{StaticResource IconImage}" />
                         </Border>
-                        <TextBlock Text="Dung lượng ổ đĩa" FontSize="13" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                        <TextBlock Text="Dung lượng ổ đĩa" FontSize="17" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" VerticalAlignment="Center" />
                     </StackPanel>
                     <TextBlock Text="Chưa đọc thông tin ổ đĩa. Bấm “Làm mới thông tin”." Style="{StaticResource Secondary}"
                                Visibility="{Binding HasDrives, Converter={StaticResource Vis}, ConverterParameter=invert}" />
@@ -60,10 +60,10 @@
                 <StackPanel>
                     <DockPanel Margin="0,0,0,4">
                         <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="↻ Đọc lại" Command="{Binding ReloadUsersCommand}" />
-                        <Border Style="{StaticResource IconTilePurple}" Width="32" Height="32" CornerRadius="9" Margin="0,0,10,0">
+                        <Border Style="{StaticResource IconTilePurple}" Width="40" Height="40" CornerRadius="11" Margin="0,0,12,0">
                             <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=user}" Width="18" Height="18" Style="{StaticResource IconImage}" />
                         </Border>
-                        <TextBlock Text="Tài khoản người dùng" FontSize="13" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                        <TextBlock Text="Tài khoản người dùng" FontSize="17" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" VerticalAlignment="Center" />
                     </DockPanel>
                     <TextBlock Text="{Binding UsersMessage}" Style="{StaticResource Secondary}" Margin="0,6,0,0"
                                Visibility="{Binding UsersMessage, Converter={StaticResource NotEmpty}}" />
@@ -128,10 +128,10 @@
                 <StackPanel>
                     <DockPanel Margin="0,0,0,12">
                         <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Disk Management ↗" Command="{Binding OpenDiskManagementCommand}" />
-                        <Border Style="{StaticResource IconTileAmber}" Width="32" Height="32" CornerRadius="9" Margin="0,0,10,0">
+                        <Border Style="{StaticResource IconTileAmber}" Width="40" Height="40" CornerRadius="11" Margin="0,0,12,0">
                             <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=pie}" Width="18" Height="18" Style="{StaticResource IconImage}" />
                         </Border>
-                        <TextBlock Text="Chia ổ đĩa" FontSize="13" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                        <TextBlock Text="Chia ổ đĩa" FontSize="17" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" VerticalAlignment="Center" />
                     </DockPanel>
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -198,7 +198,7 @@
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <DockPanel Margin="0,0,0,10">
-                        <Border Style="{StaticResource IconTileCyan}" Width="32" Height="32" CornerRadius="9" Margin="0,0,10,0">
+                        <Border Style="{StaticResource IconTileCyan}" Width="40" Height="40" CornerRadius="11" Margin="0,0,12,0">
                             <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=laptop}" Width="18" Height="18" Style="{StaticResource IconImage}" />
                         </Border>
                         <TextBlock VerticalAlignment="Center" FontSize="13">

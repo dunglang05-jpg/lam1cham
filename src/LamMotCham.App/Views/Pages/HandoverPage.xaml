@@ -9,8 +9,8 @@
         <DataTemplate x:Key="CheckRow" DataType="{x:Type vm:TaskRowViewModel}">
             <Border Style="{StaticResource SettingRow}" Padding="0,9">
                 <DockPanel Background="Transparent" ToolTip="{Binding Evidence}">
-                    <Border x:Name="Tile" DockPanel.Dock="Left" Style="{StaticResource IconTile}" Width="34" Height="34" Margin="0,0,12,0">
-                        <Image Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="18" Height="18" Style="{StaticResource IconImage}" />
+                    <Border x:Name="Tile" DockPanel.Dock="Left" Width="38" Height="38" CornerRadius="11" Background="{Binding IconKey, Converter={StaticResource IconTint}}" Margin="0,0,12,0">
+                        <Image Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="20" Height="20" Style="{StaticResource IconImage}" />
                     </Border>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
                         <Button Style="{StaticResource LinkButton}" Content="Xem lỗi"
@@ -63,7 +63,7 @@
                         <Border DockPanel.Dock="Right" Style="{StaticResource TagBlue}">
                             <TextBlock Text="{Binding ChecklistText}" Style="{StaticResource TagBlueText}" />
                         </Border>
-                        <TextBlock Text="Danh sách kiểm tra" FontSize="13" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                        <TextBlock Text="Danh sách kiểm tra" FontSize="17" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" VerticalAlignment="Center" />
                     </DockPanel>
                     <ProgressBar Style="{StaticResource MeterBar}" Height="7" c:Motion.Value="{Binding PassPercent, Mode=OneWay}" />
 
@@ -78,7 +78,7 @@
             <!-- Tóm tắt bàn giao -->
             <Border Style="{StaticResource Card}" VerticalAlignment="Top">
                 <StackPanel>
-                    <TextBlock Text="Tóm tắt bàn giao" FontSize="13" FontWeight="ExtraBold" />
+                    <TextBlock Text="Tóm tắt bàn giao" FontSize="17" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" />
                     <c:RingProgress Value="{Binding PassPercent}" Text="{Binding PassText}" Width="76" Height="76" HorizontalAlignment="Center" Margin="0,16,0,12">
                         <c:RingProgress.RingBrush>
                             <SolidColorBrush Color="#34C759" />

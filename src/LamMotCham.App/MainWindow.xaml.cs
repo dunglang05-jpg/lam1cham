@@ -96,7 +96,7 @@ public partial class MainWindow : Window
         if (compact != IsCompact)
         {
             IsCompact = compact;
-            SidebarColumn.Width = new GridLength(compact ? 64 : 232);
+            SidebarColumn.Width = new GridLength(compact ? 64 : 244);
         }
 
         // Màn hình thấp: thanh trên thấp hơn, ẩn chân trang, lề nhỏ.

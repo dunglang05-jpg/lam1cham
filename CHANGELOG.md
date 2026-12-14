@@ -2,6 +2,28 @@
 
 Ghi theo bản ứng dụng, chia theo mô-đun (xem `docs/decisions/QD-002-Cau-Truc-Mo-Dun-Va-Cap-Nhat.md`).
 
+## 1.3.0 — chưa phát hành
+
+Giao diện mới theo mẫu PO duyệt 14/12/2026 (QĐ-014, ý tưởng vẽ bằng ChatGPT). Chỉ đổi giao diện — không thêm, không bớt tính năng.
+
+**Khung ứng dụng (`shell`) 0.14.0**
+- Thanh bên xanh đen, chữ trắng, mục đang chọn là khối xanh sáng; tên mục ngắn: Tổng quan, Phần mềm, Tối ưu Windows, Ổ đĩa, Dọn dẹp, Bàn giao, Mô-đun; dải sóng trang trí cuối thanh.
+- Nội dung nền sáng xanh nhạt; thẻ bo 16; tiêu đề trang lớn hơn, có ô biểu tượng bên trái.
+- Thanh bên tách thành `Views/Sidebar.xaml`; kiểm thử giao diện chụp thêm ảnh cả khung (thanh bên + trang).
+
+**Tổng quan (`overview`) 0.8.0**
+- Thẻ "Một chạm": dải xanh có hình laptop; 4 ô số liệu mỗi ô một màu; "Sẽ cài" là ô logo kèm tên; nút "Bắt đầu thiết lập đầy đủ" lớn, cạnh đó là cảnh báo cam "Cần đọc thông tin máy trước".
+- Thẻ "Thông tin máy": nút "Đọc thông tin máy" ở đầu, từng dòng có biểu tượng.
+- "Tác vụ nhanh" gom trong một thẻ, 3 gói là 3 thẻ màu có nút "Bắt đầu".
+
+**Phần mềm (`software`) 0.8.0**
+- Thẻ ứng dụng dạng dọc: logo to ở giữa, ô chọn góc phải, tên, nhóm, trạng thái. Danh sách đã chọn có đầu thẻ mới và nút cài lớn.
+
+**Dọn dẹp (`cleanup`) 0.5.0**
+- Thẻ tóm tắt lớn (vòng, dung lượng có thể giải phóng, 2 nút xếp dọc); mỗi nhóm file là một thẻ riêng, dung lượng trong nhãn bo tròn.
+
+**Các trang khác**: Tối ưu Windows (mỗi thiết lập là một ô bo tròn, ô biểu tượng màu), Ổ đĩa, Bàn giao, Mô-đun dùng màu và cỡ chữ mới.
+
 ## 1.2.1 — 30/11/2026
 
 **Khung ứng dụng (`shell`) 0.13.1**

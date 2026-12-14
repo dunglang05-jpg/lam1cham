@@ -10,6 +10,7 @@
             </ResourceDictionary.MergedDictionaries>
             <conv:IconConverter x:Key="Icon" />
             <conv:IconColorConverter x:Key="IconColor" />
+            <conv:IconTintConverter x:Key="IconTint" />
             <conv:LogoOrIconConverter x:Key="LogoOrIcon" />
             <conv:HexToBrushConverter x:Key="HexBrush" />
             <conv:BoolToVisibilityConverter x:Key="Vis" />

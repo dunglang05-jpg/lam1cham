@@ -132,6 +132,33 @@ public sealed class IconColorConverter : IValueConverter
         throw new NotSupportedException();
 }
 
+/// <summary>Nền nhạt cho ô biểu tượng (1.3.0): màu của biểu tượng pha 86% trắng.</summary>
+public sealed class IconTintConverter : IValueConverter
+{
+    private static readonly Dictionary<string, Brush> Cache = new(StringComparer.OrdinalIgnoreCase);
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        var key = value as string ?? parameter as string ?? string.Empty;
+        lock (Cache)
+        {
+            if (!Cache.TryGetValue(key, out var brush))
+            {
+                var c = IconConverter.GetColor(key);
+                static byte Mix(byte v) => (byte)(v + ((255 - v) * 0.86));
+                brush = new SolidColorBrush(Color.FromRgb(Mix(c.R), Mix(c.G), Mix(c.B)));
+                brush.Freeze();
+                Cache[key] = brush;
+            }
+
+            return brush;
+        }
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
 /// <summary>true → Visible. Tham số "invert" để đảo.</summary>
 public sealed class BoolToVisibilityConverter : IValueConverter
 {
