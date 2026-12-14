@@ -42,7 +42,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:TaskRowViewModel}">
-                                <Border Background="#F7F9FD" BorderBrush="#E7ECF5" BorderThickness="1" CornerRadius="12" Padding="10,8,14,8">
+                                <Border Background="#F7F9FD" BorderBrush="#E7ECF5" BorderThickness="1" CornerRadius="12" Padding="12,10,16,10">
                                     <DockPanel Background="Transparent">
                                         <DockPanel.ToolTip>
                                             <StackPanel MaxWidth="420">
@@ -59,8 +59,8 @@
                                                 </ItemsControl>
                                             </StackPanel>
                                         </DockPanel.ToolTip>
-                                        <Border x:Name="Tile" DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="12" Background="{Binding IconKey, Converter={StaticResource IconTint}}" Margin="0,0,14,0">
-                                            <Image Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="22" Height="22" Style="{StaticResource IconImage}" />
+                                        <Border x:Name="Tile" DockPanel.Dock="Left" Width="50" Height="50" CornerRadius="14" Background="{Binding IconKey, Converter={StaticResource IconTint}}" Margin="0,0,16,0">
+                                            <Image Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="30" Height="30" Style="{StaticResource IconImage}" />
                                         </Border>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
                                             <Button Style="{StaticResource LinkButton}" Content="Xem lỗi"
@@ -74,7 +74,7 @@
                                                     Command="{Binding DataContext.ApplyOneCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                                                     Visibility="{Binding IsReadOnly, Converter={StaticResource Vis}}" />
                                         </StackPanel>
-                                        <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     </DockPanel>
                                 </Border>
                             </DataTemplate>
