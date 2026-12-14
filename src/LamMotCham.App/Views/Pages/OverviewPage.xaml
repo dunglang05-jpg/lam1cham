@@ -32,7 +32,7 @@
                                     <Run Text="MỘT CHẠM" /><Run Text="  ·  Thiết lập đầy đủ" FontSize="24" FontWeight="Bold" />
                                 </TextBlock>
                             </StackPanel>
-                            <TextBlock Text="Cài phần mềm, tối ưu Windows, dọn dẹp và kiểm tra — một lần bấm" FontSize="14" Foreground="#E6EFFF" Margin="32,6,0,0" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="Cài phần mềm, tối ưu Windows, dọn dẹp và kiểm tra — một lần bấm" FontSize="14" Foreground="#E6EFFF" Margin="32,6,0,0" MaxWidth="360" HorizontalAlignment="Left" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
 
@@ -46,13 +46,13 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:SetupLine}">
-                                    <Border x:Name="Stat" Background="{StaticResource TileBlueBrush}" CornerRadius="14" Padding="14,12">
+                                    <Border x:Name="Stat" Background="{StaticResource TileBlueBrush}" CornerRadius="14" Padding="12,12">
                                         <DockPanel>
-                                            <Image DockPanel.Dock="Left" Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="30" Height="30" Style="{StaticResource IconImage}"
-                                                   Margin="0,0,12,0" VerticalAlignment="Center" />
+                                            <Image DockPanel.Dock="Left" Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="28" Height="28" Style="{StaticResource IconImage}"
+                                                   Margin="0,0,10,0" VerticalAlignment="Center" />
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding Count}" FontSize="26" FontWeight="ExtraBold" Foreground="{StaticResource HeadingBrush}" />
-                                                <TextBlock Text="{Binding Text}" FontSize="12" Foreground="{StaticResource Text3Brush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text}" />
+                                                <TextBlock Text="{Binding Text}" FontSize="11" Foreground="{StaticResource Text3Brush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text}" />
                                             </StackPanel>
                                         </DockPanel>
                                     </Border>
@@ -84,7 +84,7 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type vm:TaskRowViewModel}">
-                                        <Border Width="70" Height="70" CornerRadius="14" Background="White" BorderBrush="#E2E8F3" BorderThickness="1" Margin="0,0,8,8" ToolTip="{Binding Name}">
+                                        <Border Width="64" Height="66" CornerRadius="14" Background="White" BorderBrush="#E2E8F3" BorderThickness="1" Margin="0,0,6,6" ToolTip="{Binding Name}">
                                             <StackPanel VerticalAlignment="Center">
                                                 <Image Width="32" Height="32" Style="{StaticResource IconImage}">
                                                     <Image.Source>
