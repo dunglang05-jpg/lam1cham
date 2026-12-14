@@ -202,7 +202,7 @@
                             <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=laptop}" Width="18" Height="18" Style="{StaticResource IconImage}" />
                         </Border>
                         <TextBlock VerticalAlignment="Center" FontSize="13">
-                            <Run Text="Tên máy tính" FontWeight="ExtraBold" /><Run Text="   " /><Run Text="{Binding CurrentName, Mode=OneWay}" Foreground="{StaticResource Text2Brush}" />
+                            <Run Text="Tên máy tính" FontWeight="Bold" FontSize="17" Foreground="{StaticResource HeadingBrush}" /><Run Text="   " /><Run Text="{Binding CurrentName, Mode=OneWay}" Foreground="{StaticResource Text2Brush}" />
                         </TextBlock>
                     </DockPanel>
                     <TextBlock Text="Tên mới" FontSize="11" Foreground="{StaticResource Text2Brush}" Margin="0,0,0,4" />
