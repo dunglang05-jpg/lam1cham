@@ -14,7 +14,7 @@
     </UserControl.Resources>
 
     <StackPanel>
-        <c:PageHeader Eyebrow="THƯ VIỆN ỨNG DỤNG" Heading="Phần mềm cần thiết" ModuleLabel="{Binding Module.Label}"
+        <c:PageHeader IconKey="download" Eyebrow="THƯ VIỆN ỨNG DỤNG" Heading="Phần mềm cần thiết" ModuleLabel="{Binding Module.Label}"
                       Description="Danh sách lấy từ Web Admin mỗi lần đăng nhập. Ứng dụng đã có trên máy được bỏ qua; mỗi ứng dụng chỉ báo thành công sau khi xác minh.">
             <Button Style="{StaticResource SecondaryButton}" Command="{Binding RefreshStatusCommand}">
                 <StackPanel Orientation="Horizontal">

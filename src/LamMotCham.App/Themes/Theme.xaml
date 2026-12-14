@@ -15,11 +15,11 @@
     <SolidColorBrush x:Key="PrimaryTextBrush" Color="#0066D6" />
     <SolidColorBrush x:Key="PrimaryTintBrush" Color="#E8F2FF" />
     <SolidColorBrush x:Key="PrimarySoftBrush" Color="#F3F8FF" />
-    <SolidColorBrush x:Key="HeadingBrush" Color="#1D1D1F" />
-    <SolidColorBrush x:Key="TextBrush" Color="#1D1D1F" />
-    <SolidColorBrush x:Key="Text2Brush" Color="#86868B" />
+    <SolidColorBrush x:Key="HeadingBrush" Color="#0F1B3D" />
+    <SolidColorBrush x:Key="TextBrush" Color="#16213E" />
+    <SolidColorBrush x:Key="Text2Brush" Color="#6B7591" />
     <SolidColorBrush x:Key="Text3Brush" Color="#515154" />
-    <SolidColorBrush x:Key="BackgroundBrush" Color="#F5F5F7" />
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#F1F5FC" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="SubtleBrush" Color="#FAFAFC" />
     <SolidColorBrush x:Key="LineBrush" Color="#E5E5EA" />
@@ -52,21 +52,28 @@
     </LinearGradientBrush>
     <SolidColorBrush x:Key="NavLabelBrush" Color="#8EA3C4" />
 
-    <!-- Thanh bên sáng kiểu "source list" của macOS -->
+    <!-- 1.3.0: thanh bên xanh đen (mẫu PO duyệt 14/12/2026), nội dung nền sáng -->
     <LinearGradientBrush x:Key="SourceListBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#F4F4F7" Offset="0" />
-        <GradientStop Color="#ECECF0" Offset="1" />
+        <GradientStop Color="#13285A" Offset="0" />
+        <GradientStop Color="#0B1A3D" Offset="0.55" />
+        <GradientStop Color="#081430" Offset="1" />
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="SourceListLineBrush" Color="#DCDCE1" />
-    <SolidColorBrush x:Key="SourceListLabelBrush" Color="#8E8E93" />
-    <LinearGradientBrush x:Key="NavActiveBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#1A88FF" Offset="0" />
-        <GradientStop Color="#0A74F2" Offset="1" />
+    <SolidColorBrush x:Key="SourceListLineBrush" Color="#00000000" />
+    <SolidColorBrush x:Key="SourceListLabelBrush" Color="#8EA3C9" />
+    <SolidColorBrush x:Key="SourceListTextBrush" Color="#FFFFFF" />
+    <LinearGradientBrush x:Key="NavActiveBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#2F86FF" Offset="0" />
+        <GradientStop Color="#1F6BF0" Offset="1" />
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="NavTextBrush" Color="#1D1D1F" />
-    <SolidColorBrush x:Key="NavHoverBrush" Color="#0F000000" />
-    <SolidColorBrush x:Key="ToolbarBrush" Color="#FBFBFD" />
-    <SolidColorBrush x:Key="SearchFieldBrush" Color="#EEEEF1" />
+    <SolidColorBrush x:Key="NavTextBrush" Color="#D9E3F6" />
+    <SolidColorBrush x:Key="NavHoverBrush" Color="#1AFFFFFF" />
+    <LinearGradientBrush x:Key="SidebarWaveBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#002F7BFF" Offset="0" />
+        <GradientStop Color="#552F7BFF" Offset="0.6" />
+        <GradientStop Color="#1A5EA8FF" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ToolbarBrush" Color="#F1F5FC" />
+    <SolidColorBrush x:Key="SearchFieldBrush" Color="#FFFFFF" />
 
     <LinearGradientBrush x:Key="PrimaryGradientBrush" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#2B8DFF" Offset="0" />
@@ -124,7 +131,7 @@
 
     <!-- Chữ: không dưới 11 px cho thông tin cần đọc -->
     <Style x:Key="H1" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontSize" Value="26" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{StaticResource HeadingBrush}" />
     </Style>
@@ -195,9 +202,9 @@
 
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-        <Setter Property="BorderBrush" Value="#E6E6EB" />
+        <Setter Property="BorderBrush" Value="#E2E8F3" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="CornerRadius" Value="16" />
         <Setter Property="Padding" Value="16,14" />
     </Style>
     <Style x:Key="CardFlush" TargetType="Border" BasedOn="{StaticResource Card}">
@@ -405,7 +412,7 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Foreground" Value="{StaticResource NavTextBrush}" />
-        <Setter Property="Height" Value="36" />
+        <Setter Property="Height" Value="44" />
         <Setter Property="Margin" Value="0,1" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
@@ -413,9 +420,9 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <Grid>
-                        <Border x:Name="Hover" Background="{StaticResource NavHoverBrush}" CornerRadius="8" Opacity="0" />
-                        <Border x:Name="Active" Background="{StaticResource NavActiveBrush}" CornerRadius="8" Opacity="0" />
-                        <ContentPresenter Margin="8,0" VerticalAlignment="Center" />
+                        <Border x:Name="Hover" Background="{StaticResource NavHoverBrush}" CornerRadius="10" Opacity="0" />
+                        <Border x:Name="Active" Background="{StaticResource NavActiveBrush}" CornerRadius="10" Opacity="0" />
+                        <ContentPresenter Margin="12,0" VerticalAlignment="Center" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -468,7 +475,7 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Foreground" Value="{StaticResource NavTextBrush}" />
-        <Setter Property="Height" Value="34" />
+        <Setter Property="Height" Value="38" />
         <Setter Property="Margin" Value="0,1" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -477,8 +484,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid Background="Transparent">
-                        <Border x:Name="Hover" Background="{StaticResource NavHoverBrush}" CornerRadius="8" Opacity="0" />
-                        <ContentPresenter Margin="8,0" VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                        <Border x:Name="Hover" Background="{StaticResource NavHoverBrush}" CornerRadius="10" Opacity="0" />
+                        <ContentPresenter Margin="12,0" VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -498,7 +505,7 @@
                             </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Hover" Property="Background" Value="#1A000000" />
+                            <Setter TargetName="Hover" Property="Background" Value="#26FFFFFF" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -606,14 +613,19 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="c:PageHeader">
-                    <Grid MinHeight="36">
+                    <Grid MinHeight="48">
                         <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="{TemplateBinding Heading}" Style="{StaticResource H1}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                        <!-- 1.3.0: ô biểu tượng của trang cạnh tiêu đề -->
+                        <Border Width="48" Height="48" CornerRadius="14" Background="#E3EDFF" BorderBrush="#D3E2FF" BorderThickness="1" Margin="0,0,14,0" VerticalAlignment="Center">
+                            <Image Source="{Binding IconKey, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ThemeIcon}}" Width="24" Height="24" Style="{StaticResource IconImage}" />
+                        </Border>
+                        <TextBlock Grid.Column="1" Text="{TemplateBinding Heading}" Style="{StaticResource H1}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                    ToolTip="{TemplateBinding Description}" ToolTipService.InitialShowDelay="600" />
-                        <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0" />
+                        <ContentPresenter Grid.Column="2" VerticalAlignment="Center" Margin="16,0,0,0" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

@@ -3,191 +3,272 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:LamMotCham.Presentation.ViewModels;assembly=LamMotCham.Presentation"
              xmlns:c="clr-namespace:LamMotCham.App.Controls">
-    <!-- Mô-đun "overview" (QĐ-002): thẻ "Một chạm" lớn bên trái, thẻ thiết bị gọn bên phải, Tác vụ nhanh. Mọi số liệu là dữ liệu thật. -->
+    <!-- Mô-đun "overview" (QĐ-002). 1.3.0: bố cục theo mẫu PO duyệt 14/12/2026 (QĐ-014).
+         Thẻ "Một chạm" (dải xanh + laptop, 4 ô số, phần mềm sẽ cài, nút bắt đầu) | Thông tin máy | Tác vụ nhanh. Mọi số liệu là dữ liệu thật. -->
     <StackPanel>
-        <c:PageHeader Eyebrow="BẢNG ĐIỀU KHIỂN" Heading="Xin chào! Sẵn sàng cho laptop mới." ModuleLabel="{Binding Module.Label}"
+        <c:PageHeader IconKey="laptop" Eyebrow="BẢNG ĐIỀU KHIỂN" Heading="Xin chào! Sẵn sàng cho laptop mới." ModuleLabel="{Binding Module.Label}"
                       Description="Một chạm để thiết lập đầy đủ, hoặc chọn từng gói bên dưới. Mọi bước được xác minh trước khi báo thành công." />
 
-        <!-- Một chạm 60% | thiết bị 40% để thông số (pin, Windows) không bị cắt -->
-        <c:SplitPanel SideRatio="0.4" StackBelow="820" Gap="14">
-            <!-- MỘT CHẠM: thẻ chính, nổi bật -->
-            <Border CornerRadius="16" Background="{StaticResource ReadinessBrush}" Padding="24,20">
+        <c:SplitPanel SideRatio="0.36" StackBelow="860" Gap="16">
+            <!-- MỘT CHẠM -->
+            <Border Style="{StaticResource CardFlush}" ClipToBounds="True">
                 <StackPanel>
-                    <DockPanel>
-                        <Border DockPanel.Dock="Left" Width="56" Height="56" CornerRadius="16" Background="White" Margin="0,0,16,0" VerticalAlignment="Top">
-                            <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=bolt}" Width="32" Height="32" Style="{StaticResource IconImage}" />
-                        </Border>
-                        <StackPanel>
-                            <TextBlock Text="MỘT CHẠM" FontSize="11" FontWeight="Bold" Foreground="#CDE0FF" />
-                            <TextBlock Text="Thiết lập đầy đủ — sẵn sàng sử dụng." FontSize="23" FontWeight="Bold" Foreground="White" TextWrapping="Wrap" Margin="0,2,0,0" />
-                        </StackPanel>
-                    </DockPanel>
-
-                    <!-- 4 bước của gói, mỗi bước có icon -->
-                    <ItemsControl ItemsSource="{Binding FullSetupLines}" Margin="0,16,0,0" Focusable="False">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <c:AdaptiveGrid MinItemWidth="118" MaxColumns="4" Gap="8" RowGap="8" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type vm:SetupLine}">
-                                <Border Background="#1FFFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" CornerRadius="10" Padding="10,8">
-                                    <DockPanel>
-                                        <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="8" Background="White" Margin="0,0,9,0" VerticalAlignment="Center">
-                                            <Image Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="16" Height="16" Style="{StaticResource IconImage}" />
-                                        </Border>
-                                        <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Count}" FontSize="16" FontWeight="ExtraBold" Foreground="White" />
-                                            <TextBlock Text="{Binding Text}" FontSize="11" Foreground="#E3EEFF" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text}" />
-                                        </StackPanel>
-                                    </DockPanel>
+                    <!-- Dải xanh: tiêu đề + laptop vẽ bằng hình khối -->
+                    <Border Height="128" CornerRadius="16,16,0,0" Background="{StaticResource ReadinessBrush}" ClipToBounds="True">
+                        <Grid>
+                            <Ellipse Width="360" Height="360" Fill="#14FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-170,-90,0" IsHitTestVisible="False" />
+                            <Path Fill="#1AFFFFFF" Stretch="Fill" VerticalAlignment="Bottom" Height="56" IsHitTestVisible="False"
+                                  Data="M0,40 C120,0 260,60 420,20 C520,0 600,30 700,10 L700,60 L0,60 Z" />
+                            <!-- Laptop -->
+                            <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,26,10" Width="190" Height="112" IsHitTestVisible="False">
+                                <Border Width="150" Height="96" VerticalAlignment="Top" HorizontalAlignment="Center" CornerRadius="9,9,3,3" Background="#0E1B45" Padding="6">
+                                    <Border CornerRadius="4" ClipToBounds="True">
+                                        <Border.Background>
+                                            <RadialGradientBrush Center="0.42,0.72" GradientOrigin="0.42,0.72" RadiusX="0.9" RadiusY="0.95">
+                                                <GradientStop Color="#8FD0FF" Offset="0" />
+                                                <GradientStop Color="#2F6BFF" Offset="0.45" />
+                                                <GradientStop Color="#13287F" Offset="1" />
+                                            </RadialGradientBrush>
+                                        </Border.Background>
+                                        <Path Stroke="#66FFFFFF" StrokeThickness="2" Stretch="Fill" Margin="18,14,18,10"
+                                              Data="M0,60 C20,10 60,0 80,30 C95,55 120,50 140,10 M10,70 C40,30 70,40 90,60 C105,75 125,70 140,40" />
+                                    </Border>
                                 </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                                <Path VerticalAlignment="Bottom" Height="14" Stretch="Fill" Data="M12,0 L178,0 L190,10 C190,13 188,14 184,14 L6,14 C2,14 0,13 0,10 Z">
+                                    <Path.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#E7ECF6" Offset="0" />
+                                            <GradientStop Color="#A9B5CE" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Path.Fill>
+                                </Path>
+                            </Grid>
+                            <StackPanel VerticalAlignment="Center" Margin="26,0,220,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=bolt}" Width="26" Height="26" Style="{StaticResource IconImage}" Margin="0,0,8,0" />
+                                    <TextBlock Text="MỘT CHẠM" FontSize="24" FontWeight="ExtraBold" FontStyle="Italic" Foreground="White" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Text="Thiết lập đầy đủ — sẵn sàng sử dụng" FontSize="15" FontWeight="SemiBold" FontStyle="Italic" Foreground="#E3EEFF" Margin="0,4,0,0"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
 
-                    <!-- Phần mềm sẽ cài -->
-                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                        <TextBlock Text="Sẽ cài:" FontSize="12" Foreground="#CDE0FF" VerticalAlignment="Center" Margin="0,0,10,0" />
-                        <ItemsControl ItemsSource="{Binding FullSetupApps}" Focusable="False">
+                    <StackPanel Margin="20,16,20,18">
+                        <!-- 4 ô số liệu, mỗi ô một màu -->
+                        <ItemsControl ItemsSource="{Binding FullSetupLines}" Focusable="False" AlternationCount="4">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" />
+                                    <c:AdaptiveGrid MinItemWidth="120" MaxColumns="4" Gap="10" RowGap="10" />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type vm:TaskRowViewModel}">
-                                    <Border Width="30" Height="30" CornerRadius="8" Background="White" Margin="0,0,6,0" ToolTip="{Binding Name}">
-                                        <Image Width="20" Height="20" Style="{StaticResource IconImage}">
-                                            <Image.Source>
-                                                <MultiBinding Converter="{StaticResource LogoOrIcon}">
-                                                    <Binding Path="LogoKey" />
-                                                    <Binding Path="IconKey" />
-                                                </MultiBinding>
-                                            </Image.Source>
-                                        </Image>
+                                <DataTemplate DataType="{x:Type vm:SetupLine}">
+                                    <Border x:Name="Stat" Background="{StaticResource TileBlueBrush}" CornerRadius="12" Padding="12,10">
+                                        <DockPanel>
+                                            <Image DockPanel.Dock="Left" Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="26" Height="26" Style="{StaticResource IconImage}"
+                                                   Margin="0,0,10,0" VerticalAlignment="Center" />
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Count}" FontSize="22" FontWeight="ExtraBold" Foreground="{StaticResource HeadingBrush}" />
+                                                <TextBlock Text="{Binding Text}" FontSize="11" Foreground="{StaticResource Text3Brush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text}" />
+                                            </StackPanel>
+                                        </DockPanel>
                                     </Border>
+                                    <DataTemplate.Triggers>
+                                        <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                                            <Setter TargetName="Stat" Property="Background" Value="{StaticResource TileGreenBrush}" />
+                                        </Trigger>
+                                        <Trigger Property="ItemsControl.AlternationIndex" Value="2">
+                                            <Setter TargetName="Stat" Property="Background" Value="{StaticResource TilePurpleBrush}" />
+                                        </Trigger>
+                                        <Trigger Property="ItemsControl.AlternationIndex" Value="3">
+                                            <Setter TargetName="Stat" Property="Background" Value="{StaticResource TileAmberBrush}" />
+                                        </Trigger>
+                                    </DataTemplate.Triggers>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                    </StackPanel>
 
-                    <DockPanel Margin="0,16,0,0">
-                        <Button DockPanel.Dock="Left" Command="{Binding StartFullCommand}" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}"
-                                AutomationProperties.Name="Bắt đầu thiết lập đầy đủ">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border x:Name="Bd" Background="{StaticResource AccentGradientBrush}" CornerRadius="10" Padding="18,12">
-                                        <StackPanel Orientation="Horizontal">
-                                            <Border Width="26" Height="26" CornerRadius="7" Background="White" Margin="0,0,10,0">
-                                                <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=bolt}" Width="18" Height="18" Style="{StaticResource IconImage}" />
-                                            </Border>
-                                            <TextBlock Text="Bắt đầu thiết lập đầy đủ   →" FontSize="15" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentHoverBrush}" />
-                                        </Trigger>
-                                        <Trigger Property="IsEnabled" Value="False">
-                                            <Setter TargetName="Bd" Property="Opacity" Value="0.6" />
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Button.Template>
-                        </Button>
-                        <StackPanel VerticalAlignment="Center" Margin="14,0,0,0">
-                            <TextBlock Text="Cần đọc thông tin máy trước (Đọc lại ở thẻ bên phải)." FontSize="11" Foreground="White" FontWeight="SemiBold" TextWrapping="Wrap"
-                                       Visibility="{Binding Machine.Unchecked, Converter={StaticResource Vis}}" />
-                        </StackPanel>
-                    </DockPanel>
+                        <Border Height="1" Background="{StaticResource LineSoftBrush}" Margin="0,14" />
+
+                        <!-- Phần mềm sẽ cài -->
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Left" Text="Sẽ cài:" FontSize="13" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" Margin="0,8,12,0" VerticalAlignment="Top" />
+                            <ItemsControl ItemsSource="{Binding FullSetupApps}" Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:TaskRowViewModel}">
+                                        <Border Width="64" Height="64" CornerRadius="12" Background="White" BorderBrush="#E2E8F3" BorderThickness="1" Margin="0,0,8,8" ToolTip="{Binding Name}">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <Image Width="28" Height="28" Style="{StaticResource IconImage}">
+                                                    <Image.Source>
+                                                        <MultiBinding Converter="{StaticResource LogoOrIcon}">
+                                                            <Binding Path="LogoKey" />
+                                                            <Binding Path="IconKey" />
+                                                        </MultiBinding>
+                                                    </Image.Source>
+                                                </Image>
+                                                <TextBlock Text="{Binding Name}" FontSize="10" FontWeight="Medium" Foreground="{StaticResource Text3Brush}" HorizontalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis" Margin="4,4,4,0" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DockPanel>
+
+                        <Border Height="1" Background="{StaticResource LineSoftBrush}" Margin="0,6,0,14" />
+
+                        <WrapPanel>
+                            <Button Command="{Binding StartFullCommand}" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}" Margin="0,0,12,6"
+                                    AutomationProperties.Name="Bắt đầu thiết lập đầy đủ">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Bd" Background="{StaticResource PrimaryGradientBrush}" CornerRadius="14" Padding="26,0" Height="52">
+                                            <Border.Effect>
+                                                <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.28" Color="#1F6BF0" />
+                                            </Border.Effect>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Path Data="M0,0 L14,8 L0,16 Z" Fill="White" Width="14" Height="16" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="Bắt đầu thiết lập đầy đủ" FontSize="16" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryHoverBrush}" />
+                                            </Trigger>
+                                            <Trigger Property="IsEnabled" Value="False">
+                                                <Setter TargetName="Bd" Property="Opacity" Value="0.6" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <Border Background="{StaticResource WarningTintBrush}" BorderBrush="#FFD9A0" BorderThickness="1" CornerRadius="12" Padding="14,0" Height="44"
+                                    VerticalAlignment="Center" Margin="0,0,0,6" Visibility="{Binding Machine.Unchecked, Converter={StaticResource Vis}}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=alert}" Width="18" Height="18" Style="{StaticResource IconImage}" Margin="0,0,8,0" />
+                                    <TextBlock Text="Cần đọc thông tin máy trước" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource WarningTextBrush}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 
-            <!-- Thiết bị: gọn, mỗi dòng có icon -->
-            <Border Style="{StaticResource Card}" Padding="16,14">
+            <!-- THÔNG TIN MÁY -->
+            <Border Style="{StaticResource Card}" Padding="18,16">
                 <StackPanel>
-                    <DockPanel>
-                        <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="{Binding Machine.CheckButtonText}" Command="{Binding Machine.CheckCommand}"
-                                VerticalAlignment="Top" />
-                        <Border DockPanel.Dock="Left" Style="{StaticResource IconTile}" Width="38" Height="38" Margin="0,0,10,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource IconTile}" Width="40" Height="40" Margin="0,0,12,0">
                             <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=laptop}" Width="22" Height="22" Style="{StaticResource IconImage}" />
                         </Border>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Machine.ModelText}" FontSize="14" FontWeight="ExtraBold" TextWrapping="Wrap" />
-                            <TextBlock FontSize="11" Foreground="{StaticResource Text2Brush}" TextTrimming="CharacterEllipsis">
-                                <Run Text="Tên máy:" /> <Run Text="{Binding Machine.ComputerName, Mode=OneWay}" FontWeight="SemiBold" />
-                            </TextBlock>
+                        <TextBlock Text="Thông tin máy" FontSize="19" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding Machine.CheckCommand}" Margin="0,14,0,8" MinHeight="40" HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="{Binding Machine.CheckButtonText}">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=refresh}" Width="16" Height="16" Style="{StaticResource IconImage}" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding Machine.CheckButtonText}" FontWeight="SemiBold" VerticalAlignment="Center" />
                         </StackPanel>
-                    </DockPanel>
-                    <ItemsControl ItemsSource="{Binding Machine.Specs}" Margin="0,10,0,0" Focusable="False">
+                    </Button>
+                    <TextBlock Text="{Binding Machine.ModelText}" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" Margin="2,4,0,2" />
+                    <Border BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,1,0,0" Padding="2,8">
+                        <DockPanel>
+                            <Image DockPanel.Dock="Left" Source="{Binding Converter={StaticResource Icon}, ConverterParameter=laptop}" Width="18" Height="18" Style="{StaticResource IconImage}" Margin="0,0,10,0" />
+                            <TextBlock DockPanel.Dock="Left" Text="Tên máy" Width="86" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Machine.ComputerName}" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding Machine.Specs}" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:SpecRow}">
-                                <Border BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,1,0,0" Padding="0,5" ToolTip="{Binding Value}">
+                                <Border BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,1,0,0" Padding="2,8" ToolTip="{Binding Value}">
                                     <DockPanel>
-                                        <Image DockPanel.Dock="Left" Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="16" Height="16" Style="{StaticResource IconImage}" Margin="0,0,8,0" />
-                                        <TextBlock DockPanel.Dock="Left" Text="{Binding Label}" Width="74" FontSize="11" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center" />
-                                        <TextBlock Text="{Binding Value}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        <Image DockPanel.Dock="Left" Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="18" Height="18" Style="{StaticResource IconImage}" Margin="0,0,10,0" />
+                                        <TextBlock DockPanel.Dock="Left" Text="{Binding Label}" Width="86" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Value}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" />
                                     </DockPanel>
                                 </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock FontSize="11" Foreground="{StaticResource SuccessTextBrush}" FontWeight="SemiBold" Margin="0,8,0,0"
+                    <TextBlock FontSize="12" Foreground="{StaticResource SuccessTextBrush}" FontWeight="SemiBold" Margin="2,8,0,0"
                                Visibility="{Binding Machine.Checked, Converter={StaticResource Vis}}">
                         <Run Text="✓ Đã kiểm tra lúc" /> <Run Text="{Binding Machine.CheckedAt, Mode=OneWay}" />
                     </TextBlock>
-                    <TextBlock Text="{Binding Machine.InventoryStatus}" FontSize="11" Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap"
+                    <TextBlock Text="{Binding Machine.InventoryStatus}" FontSize="12" Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" Margin="2,4,0,0"
                                Visibility="{Binding Machine.InventoryStatus, Converter={StaticResource NotEmpty}}" />
                 </StackPanel>
             </Border>
         </c:SplitPanel>
 
-        <!-- Tác vụ nhanh: các gói còn lại -->
-        <DockPanel Margin="0,16,0,10">
-            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Xem tất cả mô-đun →" Command="{Binding Main.GoModulesCommand}" />
-            <TextBlock Text="Tác vụ nhanh" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
-        </DockPanel>
-        <ItemsControl ItemsSource="{Binding OtherPacks}" Focusable="False" AutomationProperties.Name="Gói thiết lập">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <c:AdaptiveGrid MinItemWidth="230" MaxColumns="3" Gap="14" RowGap="14" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="{x:Type vm:PackCardViewModel}">
-                    <Border Style="{StaticResource Card}" Padding="14,12">
-                        <Border.ToolTip>
-                            <StackPanel MaxWidth="360">
-                                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding Extra}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{StaticResource Text2Brush}" />
-                            </StackPanel>
-                        </Border.ToolTip>
-                        <DockPanel>
-                            <Border x:Name="Tile" DockPanel.Dock="Left" Style="{StaticResource IconTile}" Margin="0,0,12,0" VerticalAlignment="Center">
-                                <Image Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="22" Height="22" Style="{StaticResource IconImage}" />
-                            </Border>
-                            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Command="{Binding StartCommand}" MinHeight="32" FontSize="12" Padding="12,0"
-                                    VerticalAlignment="Center" Margin="10,0,0,0" Content="Bắt đầu →" AutomationProperties.Name="{Binding Title}" />
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </DockPanel>
+        <!-- TÁC VỤ NHANH -->
+        <Border Style="{StaticResource Card}" Padding="18,16" Margin="0,16,0,0">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,14">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Xem tất cả mô-đun →" Command="{Binding Main.GoModulesCommand}" VerticalAlignment="Center" />
+                    <Border DockPanel.Dock="Left" Style="{StaticResource IconTile}" Width="40" Height="40" Margin="0,0,12,0">
+                        <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=bolt}" Width="22" Height="22" Style="{StaticResource IconImage}" />
                     </Border>
-                    <DataTemplate.Triggers>
-                        <DataTrigger Binding="{Binding Accent}" Value="green">
-                            <Setter TargetName="Tile" Property="Background" Value="{StaticResource TileGreenBrush}" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding Accent}" Value="amber">
-                            <Setter TargetName="Tile" Property="Background" Value="{StaticResource TileAmberBrush}" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding Accent}" Value="purple">
-                            <Setter TargetName="Tile" Property="Background" Value="{StaticResource TilePurpleBrush}" />
-                        </DataTrigger>
-                    </DataTemplate.Triggers>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+                    <TextBlock Text="Tác vụ nhanh" FontSize="19" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" VerticalAlignment="Center" />
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding OtherPacks}" Focusable="False" AutomationProperties.Name="Gói thiết lập">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <c:AdaptiveGrid MinItemWidth="240" MaxColumns="3" Gap="14" RowGap="14" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:PackCardViewModel}">
+                            <Border x:Name="Pack" Background="#EEF4FF" BorderBrush="#DCE7FB" BorderThickness="1" CornerRadius="14" Padding="16,14">
+                                <Border.ToolTip>
+                                    <TextBlock Text="{Binding Extra}" TextWrapping="Wrap" MaxWidth="360" />
+                                </Border.ToolTip>
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Border x:Name="Circle" DockPanel.Dock="Left" Width="52" Height="52" CornerRadius="26" Background="#DCE8FF" Margin="0,0,12,0" VerticalAlignment="Center">
+                                            <Image Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="26" Height="26" Style="{StaticResource IconImage}" />
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Description}" FontSize="12" Foreground="{StaticResource Text3Brush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding StartCommand}" MinHeight="38" Padding="22,0" Margin="0,14,0,0"
+                                            HorizontalAlignment="Center" AutomationProperties.Name="{Binding Title}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="M0,0 L10,6 L0,12 Z" Fill="{StaticResource PrimaryBrush}" Width="10" Height="12" Margin="0,0,9,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Bắt đầu" FontWeight="Bold" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Accent}" Value="green">
+                                    <Setter TargetName="Pack" Property="Background" Value="#F3EEFD" />
+                                    <Setter TargetName="Pack" Property="BorderBrush" Value="#E5DBFA" />
+                                    <Setter TargetName="Circle" Property="Background" Value="#E6DBFB" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Accent}" Value="amber">
+                                    <Setter TargetName="Pack" Property="Background" Value="#EEF4FF" />
+                                    <Setter TargetName="Pack" Property="BorderBrush" Value="#DCE7FB" />
+                                    <Setter TargetName="Circle" Property="Background" Value="#DCE8FF" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Accent}" Value="purple">
+                                    <Setter TargetName="Pack" Property="Background" Value="#EAF8EF" />
+                                    <Setter TargetName="Pack" Property="BorderBrush" Value="#D3EFDD" />
+                                    <Setter TargetName="Circle" Property="Background" Value="#D5F2DF" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
     </StackPanel>
 </UserControl>

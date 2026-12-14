@@ -5,7 +5,7 @@
              xmlns:c="clr-namespace:LamMotCham.App.Controls">
     <!-- Mô-đun "modules" (QĐ-002) — bố cục canvas: lưới thẻ mô-đun 3 cột + ghi chú -->
     <StackPanel>
-        <c:PageHeader Eyebrow="NỀN TẢNG" Heading="Mô-đun &amp; cập nhật" ModuleLabel="{Binding Module.Label}"
+        <c:PageHeader IconKey="puzzle" Eyebrow="NỀN TẢNG" Heading="Mô-đun &amp; cập nhật" ModuleLabel="{Binding Module.Label}"
                       Description="Mỗi chức năng là một mô-đun riêng, có phiên bản riêng. Mô-đun mới được phát hành cùng một file EXE mới.">
             <Button Style="{StaticResource SecondaryButton}" Command="{Binding CopyInfoCommand}" Content="Sao chép thông tin phiên bản" />
         </c:PageHeader>

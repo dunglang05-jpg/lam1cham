@@ -5,7 +5,7 @@
              xmlns:c="clr-namespace:LamMotCham.App.Controls">
     <!-- Mô-đun "windows" (QĐ-002) — một thẻ "Thiết lập đề xuất": lọc nhóm, công tắc, 2 cột khi đủ rộng -->
     <StackPanel>
-        <c:PageHeader Eyebrow="CẤU HÌNH THIẾT BỊ" Heading="Tối ưu Windows" ModuleLabel="{Binding Module.Label}"
+        <c:PageHeader IconKey="gear" Eyebrow="CẤU HÌNH THIẾT BỊ" Heading="Tối ưu Windows" ModuleLabel="{Binding Module.Label}"
                       Description="Chọn thiết lập cần áp dụng. Rê chuột vào dòng để xem giá trị hiện tại và chi tiết." />
 
             <!-- Thiết lập đề xuất -->

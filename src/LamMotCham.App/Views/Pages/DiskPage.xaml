@@ -6,7 +6,7 @@
              xmlns:acct="clr-namespace:LamMotCham.Windows.Accounts;assembly=LamMotCham.Windows">
     <!-- Mô-đun "disk" (QĐ-002) — bố cục canvas: Dung lượng ổ đĩa | Tài khoản người dùng; Chia ổ đĩa | Tên máy tính -->
     <StackPanel>
-        <c:PageHeader Eyebrow="QUẢN LÝ THIẾT BỊ" Heading="Ổ đĩa &amp; tài khoản" ModuleLabel="{Binding Module.Label}"
+        <c:PageHeader IconKey="disk" Eyebrow="QUẢN LÝ THIẾT BỊ" Heading="Ổ đĩa &amp; tài khoản" ModuleLabel="{Binding Module.Label}"
                       Description="Tổng hợp thông tin để kiểm tra trước khi bàn giao. Chia ổ có xem trước và xác nhận riêng; không định dạng ổ có sẵn, không xóa tài khoản.">
             <Button Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}" Content="↻  Làm mới thông tin" />
         </c:PageHeader>

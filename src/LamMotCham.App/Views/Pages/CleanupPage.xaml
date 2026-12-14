@@ -12,7 +12,7 @@
     </UserControl.Resources>
 
     <StackPanel>
-        <c:PageHeader Eyebrow="BẢO TRÌ THIẾT BỊ" Heading="Dọn dẹp &amp; hiệu năng" ModuleLabel="{Binding Module.Label}"
+        <c:PageHeader IconKey="broom" Eyebrow="BẢO TRÌ THIẾT BỊ" Heading="Dọn dẹp &amp; hiệu năng" ModuleLabel="{Binding Module.Label}"
                       Description="Quét để xem dung lượng từng nhóm trước khi dọn. Chỉ xóa trong các thư mục tạm đã liệt kê." />
 
         <Border Style="{StaticResource Card}" Padding="18,14">

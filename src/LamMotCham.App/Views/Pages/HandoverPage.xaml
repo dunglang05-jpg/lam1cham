@@ -45,7 +45,7 @@
     </UserControl.Resources>
 
     <StackPanel>
-        <c:PageHeader Eyebrow="QUY TRÌNH NGHIỆM THU" Heading="Kiểm tra &amp; bàn giao" ModuleLabel="{Binding Module.Label}"
+        <c:PageHeader IconKey="clipboard" Eyebrow="QUY TRÌNH NGHIỆM THU" Heading="Kiểm tra &amp; bàn giao" ModuleLabel="{Binding Module.Label}"
                       Description="Bấm “Bắt đầu kiểm tra” để kiểm tra Windows, bảo mật, driver, pin; phần cứng thử tay rồi xác nhận.">
             <Button Style="{StaticResource PrimaryButton}" Command="{Binding RecheckCommand}">
                 <StackPanel Orientation="Horizontal">
