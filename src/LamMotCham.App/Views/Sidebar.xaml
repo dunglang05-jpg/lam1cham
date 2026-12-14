@@ -13,7 +13,7 @@
                   Data="M0,150 C90,70 170,190 244,90 L244,200 L0,200 Z" />
             <DockPanel Margin="14,22,14,14">
                 <!-- Thương hiệu -->
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,18">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,14">
                     <Image Source="pack://application:,,,/LamMotCham;component/Assets/logo.png" Width="48" Height="48" Style="{StaticResource IconImage}" />
                     <StackPanel Margin="10,0,0,0" VerticalAlignment="Center"
                                 Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}, ConverterParameter=invert}">
@@ -21,10 +21,10 @@
                         <TextBlock Text="Một chạm, sẵn sàng sử dụng" FontSize="12" Foreground="{StaticResource SourceListLabelBrush}" Margin="0,1,0,0" />
                     </StackPanel>
                 </StackPanel>
-                <Border DockPanel.Dock="Top" Height="1" Background="#26FFFFFF" Margin="6,0,6,16" />
+                <Border DockPanel.Dock="Top" Height="1" Background="#26FFFFFF" Margin="6,0,6,12" />
 
                         <!-- Tìm tính năng: gõ, rồi bấm kết quả hoặc Enter để mở trang -->
-                        <Grid DockPanel.Dock="Top" Margin="2,0,2,16"
+                        <Grid DockPanel.Dock="Top" Margin="2,0,2,12"
                       Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}, ConverterParameter=invert}">
                             <Border x:Name="SearchBox" Background="#1AFFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" CornerRadius="10" Height="38">
                                 <Grid>
@@ -152,7 +152,7 @@
                 <StackPanel>
                     <Grid>
                     <!-- Khối nền xanh trượt tới mục đang chọn (Motion.Highlight), thay cho nền riêng của từng mục -->
-                    <Border x:Name="NavPill" Background="{StaticResource NavActiveBrush}" CornerRadius="12" VerticalAlignment="Top" Height="48"
+                    <Border x:Name="NavPill" Background="{StaticResource NavActiveBrush}" CornerRadius="12" VerticalAlignment="Top" Height="44"
                             Opacity="0" IsHitTestVisible="False" />
                     <ItemsControl ItemsSource="{Binding Nav}" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="Mô-đun"
                                   c:Motion.Highlight="{Binding ElementName=NavPill}">

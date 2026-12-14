@@ -424,8 +424,8 @@
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Foreground" Value="{StaticResource NavTextBrush}" />
-        <Setter Property="Height" Value="48" />
-        <Setter Property="Margin" Value="0,2" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="Margin" Value="0,1" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
         <Setter Property="Template">
@@ -487,7 +487,7 @@
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Foreground" Value="{StaticResource NavTextBrush}" />
-        <Setter Property="Height" Value="42" />
+        <Setter Property="Height" Value="38" />
         <Setter Property="Margin" Value="0,1" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
