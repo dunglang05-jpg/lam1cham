@@ -166,6 +166,44 @@
                             <TextBlock Text="{Binding Machine.ComputerName}" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                         </DockPanel>
                     </Border>
+                    <!-- Chưa đọc máy: vẫn hiện đủ các dòng (giá trị "—") như mẫu, đọc xong thay bằng dữ liệu thật -->
+                    <ItemsControl Focusable="False" Visibility="{Binding Machine.Unchecked, Converter={StaticResource Vis}}">
+                        <Border BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,1,0,0" Padding="2,8">
+                            <DockPanel>
+                                <Image DockPanel.Dock="Left" Source="{Binding Source=monitor, Converter={StaticResource Icon}}" Width="18" Height="18" Style="{StaticResource IconImage}" Margin="0,0,10,0" />
+                                <TextBlock DockPanel.Dock="Left" Text="Windows" Width="86" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="—" FontSize="13" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                        <Border BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,1,0,0" Padding="2,8">
+                            <DockPanel>
+                                <Image DockPanel.Dock="Left" Source="{Binding Source=cpu, Converter={StaticResource Icon}}" Width="18" Height="18" Style="{StaticResource IconImage}" Margin="0,0,10,0" />
+                                <TextBlock DockPanel.Dock="Left" Text="CPU" Width="86" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="—" FontSize="13" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                        <Border BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,1,0,0" Padding="2,8">
+                            <DockPanel>
+                                <Image DockPanel.Dock="Left" Source="{Binding Source=memory, Converter={StaticResource Icon}}" Width="18" Height="18" Style="{StaticResource IconImage}" Margin="0,0,10,0" />
+                                <TextBlock DockPanel.Dock="Left" Text="RAM" Width="86" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="—" FontSize="13" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                        <Border BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,1,0,0" Padding="2,8">
+                            <DockPanel>
+                                <Image DockPanel.Dock="Left" Source="{Binding Source=disk, Converter={StaticResource Icon}}" Width="18" Height="18" Style="{StaticResource IconImage}" Margin="0,0,10,0" />
+                                <TextBlock DockPanel.Dock="Left" Text="Ổ đĩa C:" Width="86" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="—" FontSize="13" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                        <Border BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,1,0,0" Padding="2,8">
+                            <DockPanel>
+                                <Image DockPanel.Dock="Left" Source="{Binding Source=battery, Converter={StaticResource Icon}}" Width="18" Height="18" Style="{StaticResource IconImage}" Margin="0,0,10,0" />
+                                <TextBlock DockPanel.Dock="Left" Text="Pin (độ chai)" Width="86" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="—" FontSize="13" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                    </ItemsControl>
                     <ItemsControl ItemsSource="{Binding Machine.Specs}" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:SpecRow}">
