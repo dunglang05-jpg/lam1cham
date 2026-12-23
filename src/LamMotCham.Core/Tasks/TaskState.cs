@@ -26,7 +26,7 @@ public enum TaskState
     /// <summary>Bị hủy bởi người dùng.</summary>
     Cancelled,
 
-    /// <summary>Cần khởi động lại; hàng đợi dừng tại đây và chờ xác nhận.</summary>
+    /// <summary>Đã chạy nhưng cần khởi động lại để hoàn tất. Các tác vụ sau vẫn chạy; ứng dụng hỏi khởi động lại một lần ở cuối lượt.</summary>
     WaitingForReboot,
 
     /// <summary>Hạng mục kiểm tra chưa được kiểm tra (ví dụ cần kiểm tra vật lý).</summary>

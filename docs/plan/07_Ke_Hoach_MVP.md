@@ -101,7 +101,7 @@ Quy ước mức rủi ro: **R0** chỉ đọc · **R1** thay đổi cấu hình
 - Một task ném exception không làm dừng orchestrator (test).
 
 **LMC-005 Checkpoint reboot** · R0
-- Task báo cần reboot → trạng thái `WAITING_FOR_REBOOT`, hàng đợi dừng tại đó, không tự reboot (test).
+- Task báo cần reboot → trạng thái `WAITING_FOR_REBOOT`, các task sau vẫn chạy, hỏi khởi động lại một lần ở cuối lượt; không tự reboot (test). Trình cài đã tự reboot (mã 1641) → hàng đợi dừng. *(Đổi 23/12/2026; trước đây hàng đợi dừng ở task đầu tiên cần reboot.)*
 
 **LMC-006 Precondition và chạy lặp** · R0
 - Precondition không đạt → `SKIPPED` hoặc `NOT_SUPPORTED` kèm lý do, không gọi Execute (test).

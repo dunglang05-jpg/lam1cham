@@ -194,7 +194,7 @@ public sealed class SyncCatalogTests
     {
         Assert.Equal(ExecuteOutcome.Completed, DirectInstallTask.Classify(0).Outcome);
         Assert.Equal(ExecuteOutcome.CompletedRebootRequired, DirectInstallTask.Classify(3010).Outcome);
-        Assert.Equal(ExecuteOutcome.CompletedRebootRequired, DirectInstallTask.Classify(1641).Outcome);
+        Assert.Equal(ExecuteOutcome.CompletedRebootStarted, DirectInstallTask.Classify(1641).Outcome);
         Assert.True(DirectInstallTask.Classify(1618).IsTransient);
         Assert.Equal(ExecuteOutcome.Failed, DirectInstallTask.Classify(1).Outcome);
         Assert.Equal(new[] { "/S", "/norestart" }, DirectInstallTask.SplitArgs(" /S  /norestart "));

@@ -39,8 +39,8 @@ public enum RunHaltReason
 {
     None,
 
-    /// <summary>Một task cần khởi động lại; các task sau giữ trạng thái chờ.</summary>
-    RebootRequired,
+    /// <summary>Trình cài đã tự khởi động lại máy; các task sau giữ trạng thái chờ.</summary>
+    RebootStarted,
 
     /// <summary>Một task không phản hồi yêu cầu hủy; dừng hàng đợi để tránh chạy chồng.</summary>
     UnresponsiveTask,
@@ -57,6 +57,9 @@ public sealed record RunReport
     public required IReadOnlyList<TaskOutcome> Tasks { get; init; }
 
     public RunHaltReason HaltReason { get; init; }
+
+    /// <summary>Các task cần khởi động lại máy để hoàn tất.</summary>
+    public IReadOnlyList<TaskOutcome> WaitingForReboot => [.. Tasks.Where(t => t.State == TaskState.WaitingForReboot)];
 
     public int Count(TaskState state) => Tasks.Count(t => t.State == state);
 

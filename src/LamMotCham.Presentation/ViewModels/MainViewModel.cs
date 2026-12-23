@@ -628,23 +628,22 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             return report;
         }
 
-        if (quiet && report is not null && report.HaltReason == RunHaltReason.None && DoneProblems == 0)
+        if (quiet && report is not null && report.HaltReason == RunHaltReason.None && DoneProblems == 0 && report.WaitingForReboot.Count == 0)
         {
             DockVisible = false;
         }
 
-        if (report?.HaltReason == RunHaltReason.RebootRequired)
-        {
-            var waiting = report.Tasks.FirstOrDefault(t => t.State == TaskState.WaitingForReboot);
-            ShowDialog(new RestartDialogViewModel(this, waiting?.Reason ?? "Một tác vụ cần khởi động lại để hoàn tất.",
-                report.Count(TaskState.Pending)));
-        }
-        else if (report?.HaltReason == RunHaltReason.UnresponsiveTask)
+        // Trình cài chưa thoát thì báo lỗi đó trước: không mời khởi động lại khi nó còn chạy.
+        if (report?.HaltReason == RunHaltReason.UnresponsiveTask)
         {
             var stuck = report.Tasks.First(t => t.State == TaskState.NeedsAttention);
             ShowDialog(new ErrorDialogViewModel(this, "Hàng đợi đã dừng", stuck.Reason ?? "Một tác vụ không kết thúc đúng hạn.",
                 "Các tác vụ phía sau chưa chạy để tránh chạy chồng.", "Kiểm tra máy (trình cài đặt có đang mở?), sau đó chạy lại.",
                 $"{stuck.DisplayName} ({stuck.TaskId})", "attention"));
+        }
+        else if (report?.WaitingForReboot.Count > 0)
+        {
+            ShowDialog(new RestartDialogViewModel(this, report));
         }
 
         return report;

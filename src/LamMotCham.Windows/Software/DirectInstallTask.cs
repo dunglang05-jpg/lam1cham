@@ -231,7 +231,8 @@ public sealed class DirectInstallTask
     internal static ExecuteResult Classify(int exitCode) => exitCode switch
     {
         0 => ExecuteResult.Completed("Trình cài đặt báo xong (mã thoát 0)."),
-        RebootRequired or RebootInitiated => ExecuteResult.RebootRequired($"Trình cài đặt yêu cầu khởi động lại máy (mã {exitCode})."),
+        RebootRequired => ExecuteResult.RebootRequired($"Trình cài đặt yêu cầu khởi động lại máy (mã {exitCode})."),
+        RebootInitiated => ExecuteResult.RebootStarted($"Trình cài đặt đã tự khởi động lại máy (mã {exitCode})."),
         AnotherInstallRunning => ExecuteResult.Failed("Đang có một trình cài đặt khác chạy trên máy (mã 1618).", isTransient: true, errorCode: "1618"),
         UserCancelled => ExecuteResult.Failed("Trình cài đặt bị hủy (mã 1602).", errorCode: "1602"),
         _ when IsCrashCode(exitCode) => ExecuteResult.Failed(

@@ -137,12 +137,18 @@ public static class ReportWriter
         {
             var halt = report.HaltReason switch
             {
-                RunHaltReason.RebootRequired => "Lượt chạy dừng lại để chờ khởi động lại máy. Hãy khởi động lại rồi chạy lại các task còn lại.",
+                RunHaltReason.RebootStarted => "Lượt chạy dừng lại vì trình cài đã tự khởi động lại máy. Khi máy lên lại, hãy chạy các task còn lại.",
                 RunHaltReason.UnresponsiveTask => "Lượt chạy dừng vì một task không phản hồi. Cần kiểm tra máy trước khi chạy tiếp.",
                 RunHaltReason.CancelledByUser => "Người dùng đã hủy lượt chạy.",
                 _ => report.HaltReason.ToString(),
             };
             sb.Append(CultureInfo.InvariantCulture, $"<p class=\"NeedsAttention\"><b>{E(halt)}</b></p>");
+        }
+
+        if (report.WaitingForReboot is { Count: > 0 } waiting)
+        {
+            sb.Append(CultureInfo.InvariantCulture,
+                $"<p class=\"WaitingForReboot\"><b>Cần khởi động lại máy để hoàn tất: {E(string.Join(", ", waiting.Select(t => t.DisplayName)))}.</b></p>");
         }
 
         sb.Append("<div class=\"sum\">");

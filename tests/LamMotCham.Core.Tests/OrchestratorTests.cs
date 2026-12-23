@@ -266,16 +266,60 @@ public sealed class OrchestratorTests
     }
 
     [Fact]
-    public async Task Reboot_required_stops_queue_without_rebooting()
+    public async Task Reboot_required_keeps_running_the_rest_and_never_reboots()
     {
-        var a = new FakeTask("a") { Execute = (_, _) => Task.FromResult(ExecuteResult.RebootRequired("đổi tên máy")) };
+        var a = new FakeTask("a") { Execute = (_, _) => Task.FromResult(ExecuteResult.RebootRequired("mã 3010")) };
         var b = new FakeTask("b");
+        var c = new FakeTask("c") { Execute = (_, _) => Task.FromResult(ExecuteResult.RebootRequired("mã 3010")) };
+        var d = new FakeTask("d");
+        var report = await Factory.Orchestrator(out _).RunAsync([a, b, c, d]);
+
+        Assert.Equal(TaskState.Success, report.Of("b").State);
+        Assert.Equal(TaskState.Success, report.Of("d").State);
+        Assert.Equal(["a", "c"], report.WaitingForReboot.Select(t => t.TaskId));
+
+        var dir = Directory.CreateTempSubdirectory("l1c-reboot-");
+        try
+        {
+            LamMotCham.Core.Reporting.ReportWriter.Write(dir.FullName, report, [], "1.0.0", TimeZoneInfo.Utc);
+            var html = System.Net.WebUtility.HtmlDecode(File.ReadAllText(Directory.GetFiles(dir.FullName, "*.html").Single()));
+            Assert.Contains("Cần khởi động lại máy để hoàn tất: Task a, Task c.", html);
+        }
+        finally
+        {
+            dir.Delete(recursive: true);
+        }
+        Assert.Equal(RunHaltReason.None, report.HaltReason);
+    }
+
+    [Fact]
+    public async Task Task_depending_on_one_that_waits_for_reboot_is_skipped()
+    {
+        var a = new FakeTask("a") { Execute = (_, _) => Task.FromResult(ExecuteResult.RebootRequired("mã 3010")) };
+        var b = new FakeTask("b", dependsOn: ["a"]);
         var report = await Factory.Orchestrator(out _).RunAsync([a, b]);
+
+        Assert.Equal(TaskState.Skipped, report.Of("b").State);
+        Assert.Equal(0, b.ExecuteCalls);
+    }
+
+    [Fact]
+    public async Task Installer_that_restarts_the_machine_itself_stops_the_queue()
+    {
+        var a = new FakeTask("a") { Execute = (_, _) => Task.FromResult(ExecuteResult.RebootStarted("mã 1641")) };
+        var b = new FakeTask("b");
+        var orchestrator = Factory.Orchestrator(out _);
+        var report = await orchestrator.RunAsync([a, b]);
 
         Assert.Equal(TaskState.WaitingForReboot, report.Of("a").State);
         Assert.Equal(TaskState.Pending, report.Of("b").State);
         Assert.Contains("khởi động lại", report.Of("b").Reason);
-        Assert.Equal(RunHaltReason.RebootRequired, report.HaltReason);
+        Assert.Equal(0, b.ExecuteCalls);
+        Assert.Equal(RunHaltReason.RebootStarted, report.HaltReason);
+
+        // Lượt sau không bị kẹt ở trạng thái cũ.
+        var next = await orchestrator.RunAsync([new FakeTask("c"), new FakeTask("d")]);
+        Assert.Equal(RunHaltReason.None, next.HaltReason);
     }
 
     [Fact]

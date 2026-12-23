@@ -267,7 +267,7 @@ public sealed class SoftwareViewModel : ObservableObject
                 new DialogFact("Phiên bản", variants.Count == 0 ? "Không có ứng dụng cần chọn phiên bản." : string.Join("; ", variants)),
                 new DialogFact("Chế độ", "Cài im lặng khi bộ cài hỗ trợ; một số bộ cài (ví dụ Office) vẫn hiện cửa sổ tiến độ."),
                 new DialogFact("Quyền", admin == 0 ? "Không cần quyền quản trị." : $"{admin} gói cài cho toàn máy. Windows có thể hỏi quyền quản trị (UAC)."),
-                new DialogFact("Khởi động lại", "Chưa gói nào báo cần. Nếu có, hàng đợi dừng lại và hỏi bạn."),
+                new DialogFact("Khởi động lại", "Chưa gói nào báo cần. Nếu có, các ứng dụng còn lại vẫn cài tiếp, xong mới hỏi bạn khởi động lại một lần."),
                 new DialogFact("Đã cài sẵn", already.Count == 0 ? "Gói đã có trên máy sẽ được bỏ qua." : string.Join(", ", already) + " sẽ được bỏ qua."),
             ],
             RequireAgreement = true,

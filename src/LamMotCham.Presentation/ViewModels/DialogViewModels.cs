@@ -1,3 +1,5 @@
+using LamMotCham.Core.Orchestration;
+using LamMotCham.Core.Tasks;
 using LamMotCham.Presentation.Mvvm;
 
 namespace LamMotCham.Presentation.ViewModels;
@@ -116,13 +118,15 @@ public sealed class ErrorDialogViewModel : DialogViewModel
 /// <summary>Không tự khởi động lại: nêu lý do và để người dùng chọn (UI/UX Handoff mục 16).</summary>
 public sealed class RestartDialogViewModel : DialogViewModel
 {
-    public RestartDialogViewModel(MainViewModel main, string reason, int remaining)
+    public RestartDialogViewModel(MainViewModel main, RunReport report)
         : base(main)
     {
-        Reason = reason;
+        ArgumentNullException.ThrowIfNull(report);
+        Reason = string.Join(Environment.NewLine, report.WaitingForReboot.Select(t => $"{t.DisplayName}: {t.Reason}"));
+        var remaining = report.Count(TaskState.Pending);
         Remaining = remaining > 0
             ? $"{remaining} tác vụ còn lại đang chờ. Mở lại Làm 1 Chạm sau khi khởi động để chạy tiếp."
-            : "Không còn tác vụ nào đang chờ.";
+            : "Chỉ cần khởi động lại một lần cho mọi mục ở trên.";
         RestartCommand = new RelayCommand(() =>
         {
             Close();
