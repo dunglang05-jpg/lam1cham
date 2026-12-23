@@ -5,7 +5,7 @@ using Xunit;
 
 namespace LamMotCham.Windows.Tests;
 
-/// <summary>Đọc nền trạng thái Windows Update trong lúc cài phần mềm (23/12/2026: bước này đứng chờ 49–178 giây).</summary>
+/// <summary>Đọc nền trạng thái Windows Update trong lúc cài phần mềm (23/12/2026: bước này từng đứng chờ 49–178 giây).</summary>
 public sealed class InventoryPrewarmTests
 {
     private sealed class Reader
@@ -18,12 +18,10 @@ public sealed class InventoryPrewarmTests
 
         public int Calls(string group) => _calls.GetValueOrDefault(group);
 
-        public int OtherCalls => _calls.Where(c => c.Key != InventoryScript.StableGroup).Sum(c => c.Value);
-
         public async Task<JsonObject> RunAsync(string name, string script, CancellationToken ct)
         {
             var n = _calls.AddOrUpdate(name, 1, (_, v) => v + 1);
-            if (name == InventoryScript.StableGroup)
+            if (name == InventoryScript.Licensing)
             {
                 if (StableGate is { } gate)
                 {
@@ -47,17 +45,39 @@ public sealed class InventoryPrewarmTests
     {
         var reader = new Reader();
         using var provider = Provider(reader);
-        var others = InventoryProvider.GroupCount - 1;
 
-        provider.Prewarm();
+        provider.BeginRun();
         await provider.GetAsync(CancellationToken.None);
-        provider.InvalidateAfterTask();
+        provider.InvalidateAfterTask(softwareInstall: false);
         var second = await provider.GetAsync(CancellationToken.None);
 
-        Assert.Equal(1, reader.Calls(InventoryScript.StableGroup));
-        Assert.Equal(2 * others, reader.OtherCalls);
-        Assert.Equal(2, second.Num("read_cauHinh"));
-        Assert.Equal(1, second.Num("read_" + InventoryScript.StableGroup));
+        Assert.Equal(1, reader.Calls(InventoryScript.Licensing));
+        Assert.Equal(1, reader.Calls(InventoryScript.Hardware));
+        Assert.Equal(1, reader.Calls(InventoryScript.Security));
+        Assert.Equal(2, reader.Calls(InventoryScript.Apps));
+        Assert.Equal(2, second.Num("read_trangThai"));
+        Assert.Equal(1, second.Num("read_" + InventoryScript.Licensing));
+
+        // Cài diệt virus thì phần bảo mật phải đọc lại.
+        provider.InvalidateAfterTask(softwareInstall: true);
+        await provider.GetAsync(CancellationToken.None);
+        Assert.Equal(2, reader.Calls(InventoryScript.Security));
+        Assert.Equal(1, reader.Calls(InventoryScript.Hardware));
+    }
+
+    [Fact]
+    public async Task Check_waits_only_for_the_groups_it_needs()
+    {
+        var gate = new TaskCompletionSource();
+        using var provider = Provider(new Reader { StableGate = gate });
+
+        var apps = await provider.GetAsync([InventoryScript.Apps], null, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(1, apps.Num("read_" + InventoryScript.Apps));
+
+        var all = provider.GetAsync(CancellationToken.None);
+        Assert.False(all.IsCompleted);
+        gate.SetResult();
+        await all;
     }
 
     [Fact]
@@ -70,7 +90,7 @@ public sealed class InventoryPrewarmTests
         provider.Invalidate();
         await provider.GetAsync(CancellationToken.None);
 
-        Assert.Equal(2, reader.Calls(InventoryScript.StableGroup));
+        Assert.Equal(2, reader.Calls(InventoryScript.Licensing));
     }
 
     [Fact]
@@ -80,13 +100,13 @@ public sealed class InventoryPrewarmTests
         var reader = new Reader { StableGate = gate };
         using var provider = Provider(reader);
 
-        provider.Prewarm();
+        provider.BeginRun();
         var read = provider.GetAsync(CancellationToken.None);
         Assert.False(read.IsCompleted);
         gate.SetResult();
         await read;
 
-        Assert.Equal(1, reader.Calls(InventoryScript.StableGroup));
+        Assert.Equal(1, reader.Calls(InventoryScript.Licensing));
     }
 
     [Fact]
@@ -95,13 +115,13 @@ public sealed class InventoryPrewarmTests
         var reader = new Reader { FailStableOnce = true };
         using var provider = Provider(reader);
 
-        provider.Prewarm();
+        provider.BeginRun();
         await provider.GetAsync(CancellationToken.None);
-        provider.InvalidateAfterTask();
+        provider.InvalidateAfterTask(softwareInstall: false);
         var s = await provider.GetAsync(CancellationToken.None);
 
-        Assert.True(s.Num("read_" + InventoryScript.StableGroup) >= 2);
-        Assert.Null(s.ErrorFor(InventoryScript.StableGroup));
+        Assert.True(s.Num("read_" + InventoryScript.Licensing) >= 2);
+        Assert.Null(s.ErrorFor(InventoryScript.Licensing));
     }
 
     [Fact]
@@ -112,7 +132,7 @@ public sealed class InventoryPrewarmTests
 
         var s = await provider.GetAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10));
 
-        Assert.NotNull(s.ErrorFor(InventoryScript.StableGroup));
-        Assert.Equal(1, s.Num("read_cauHinh"));
+        Assert.NotNull(s.ErrorFor(InventoryScript.Licensing));
+        Assert.Equal(1, s.Num("read_trangThai"));
     }
 }

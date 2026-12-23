@@ -551,9 +551,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         RunReport? report = null;
         // Tải trước file cài của các app cài bằng link trong lúc app khác đang cài (PO duyệt 01/11/2026).
         var prefetch = LinkPrefetcher.Begin(rows.Select(r => r.App).OfType<AppInstallTask>(), m => S.Log.Info(m));
-        if (rows.Any(r => r.Entry.Module is LamMotCham.Windows.Checks.InventoryCheckTask))
+        if (changesMachine && rows.Any(r => r.Entry.Module is LamMotCham.Windows.Checks.InventoryCheckTask))
         {
-            S.Inventory.Prewarm();
+            S.Inventory.BeginRun();
         }
 
         try
@@ -562,7 +562,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             var token = _runCts.Token;
             // Tác vụ thay đổi máy xong thì kiểm tra chạy sau đọc lại thông tin máy (ví dụ BitLocker sau khi Tắt BitLocker).
             var changing = rows.Where(r => !r.IsReadOnly).Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
-            var runProgress = new LamMotCham.Windows.Probe.InventoryRefreshProgress(progress, changing, S.Inventory.InvalidateAfterTask);
+            var runProgress = new LamMotCham.Windows.Probe.InventoryRefreshProgress(progress, changing, id => S.Inventory.InvalidateAfterTask(softwareInstall: byId[id].Entry.Category == TaskCategory.Software));
             report = await Task.Run(() => S.Orchestrator.RunAsync(modules, confirmed, runProgress, token));
             foreach (var outcome in report.Tasks)
             {
@@ -570,11 +570,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 {
                     row.Apply(outcome);
                 }
-            }
-
-            if (changesMachine)
-            {
-                S.Inventory.Invalidate();
             }
 
             LastRunReportPath = WriteReport(report, "lượt chạy");
@@ -613,6 +608,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         finally
         {
             LinkPrefetcher.End(prefetch);
+            if (changesMachine)
+            {
+                S.Inventory.Invalidate();
+            }
+
             IsRunning = false;
             DockTitle = report is null ? "Không chạy được" : "Đã xử lý xong";
             DockStep = $"{_runTotal}/{_runTotal} tác vụ · {(DateTimeOffset.Now - _runStarted).ToString(@"mm\:ss", CultureInfo.InvariantCulture)}";

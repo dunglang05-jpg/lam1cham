@@ -9,7 +9,7 @@ namespace LamMotCham.Windows.Probe;
 /// 02/11/2026 (máy mới của PO): kiểm tra BitLocker dùng dữ liệu đọc trước khi "Tắt BitLocker" chạy, nên báo
 /// "đang mã hóa (92%)" dù ổ đã chuyển sang giải mã. Gọi đồng bộ trên luồng của bộ điều phối, trước khi task kế tiếp bắt đầu.
 /// </summary>
-public sealed class InventoryRefreshProgress(IProgress<TaskStatusUpdate>? inner, IReadOnlySet<string> machineChangingTaskIds, Action invalidate)
+public sealed class InventoryRefreshProgress(IProgress<TaskStatusUpdate>? inner, IReadOnlySet<string> machineChangingTaskIds, Action<string> invalidate)
     : IProgress<TaskStatusUpdate>
 {
     public void Report(TaskStatusUpdate value)
@@ -17,7 +17,7 @@ public sealed class InventoryRefreshProgress(IProgress<TaskStatusUpdate>? inner,
         ArgumentNullException.ThrowIfNull(value);
         if (value.State.IsTerminal() && machineChangingTaskIds.Contains(value.TaskId))
         {
-            invalidate();
+            invalidate(value.TaskId);
         }
 
         inner?.Report(value);

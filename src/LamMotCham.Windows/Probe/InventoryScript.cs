@@ -21,26 +21,9 @@ internal static class InventoryScript
         $r | ConvertTo-Json -Depth 6 -Compress
         """;
 
-    private const string CauHinh = """
-        Sec 'system' {
-          $cs = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
-          $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
-          $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
-          $r.computerName = [string]$env:COMPUTERNAME
-          $r.manufacturer = [string]$cs.Manufacturer
-          $r.model = [string]$cs.Model
-          $r.totalRamBytes = [int64]$cs.TotalPhysicalMemory
-          $r.osCaption = [string]$os.Caption
-          $r.osBuild = [int]$os.BuildNumber
-          $r.osDisplayVersion = [string]$cv.DisplayVersion
-          $r.osUbr = [int]$cv.UBR
-          $r.lastBoot = D $os.LastBootUpTime
-          $r.cpu = [string](Get-CimInstance Win32_Processor | Select-Object -First 1).Name
-          $r.serialNumber = [string](Get-CimInstance Win32_BIOS).SerialNumber
-          $r.systemDrive = [string]$env:SystemDrive
-        }
-
+    private const string TrangThai = """
         Sec 'disks' {
+          $r.systemDrive = [string]$env:SystemDrive
           $r.volumes = @(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' -ErrorAction Stop | ForEach-Object {
             [ordered]@{ drive = [string]$_.DeviceID; size = [int64]$_.Size; free = [int64]$_.FreeSpace; fileSystem = [string]$_.FileSystem; label = [string]$_.VolumeName } })
         }
@@ -57,6 +40,29 @@ internal static class InventoryScript
           if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') { $p += 'ComponentBasedServicing' }
           if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired') { $p += 'WindowsUpdate' }
           $r.pendingReboot = @($p)
+        }
+
+        Sec 'users' {
+          $r.localUsersEnabled = @(Get-LocalUser -ErrorAction Stop | Where-Object { $_.Enabled }).Count
+        }
+        """;
+
+    private const string PhanCung = """
+        Sec 'system' {
+          $cs = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
+          $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+          $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+          $r.computerName = [string]$env:COMPUTERNAME
+          $r.manufacturer = [string]$cs.Manufacturer
+          $r.model = [string]$cs.Model
+          $r.totalRamBytes = [int64]$cs.TotalPhysicalMemory
+          $r.osCaption = [string]$os.Caption
+          $r.osBuild = [int]$os.BuildNumber
+          $r.osDisplayVersion = [string]$cv.DisplayVersion
+          $r.osUbr = [int]$cv.UBR
+          $r.lastBoot = D $os.LastBootUpTime
+          $r.cpu = [string](Get-CimInstance Win32_Processor | Select-Object -First 1).Name
+          $r.serialNumber = [string](Get-CimInstance Win32_BIOS).SerialNumber
         }
 
         Sec 'battery' {
@@ -96,10 +102,6 @@ internal static class InventoryScript
           $r.brightness = @(Get-CimInstance -Namespace 'root\WMI' -ClassName WmiMonitorBrightness -ErrorAction Stop | ForEach-Object { [int]$_.CurrentBrightness })
         }
 
-        Sec 'users' {
-          $r.localUsersEnabled = @(Get-LocalUser -ErrorAction Stop | Where-Object { $_.Enabled }).Count
-        }
-
         Sec 'input' {
           $r.keyboards = @(Get-CimInstance Win32_Keyboard -ErrorAction Stop | ForEach-Object { [ordered]@{ name = [string]$_.Name; status = [string]$_.Status } })
           $r.pointing = @(Get-CimInstance Win32_PointingDevice -ErrorAction Stop | ForEach-Object { [ordered]@{ name = [string]$_.Name; status = [string]$_.Status } })
@@ -107,6 +109,16 @@ internal static class InventoryScript
 
         Sec 'sound' {
           $r.sound = @(Get-CimInstance Win32_SoundDevice -ErrorAction Stop | ForEach-Object { [ordered]@{ name = [string]$_.Name; status = [string]$_.Status } })
+        }
+
+        Sec 'network' {
+          $r.adapters = @(Get-NetAdapter -Physical -ErrorAction Stop | ForEach-Object {
+            [ordered]@{ name = [string]$_.Name; desc = [string]$_.InterfaceDescription; media = [string]$_.PhysicalMediaType; status = [string]$_.Status } })
+        }
+
+        Sec 'physicalDisks' {
+          $r.physicalDisks = @(Get-PhysicalDisk -ErrorAction Stop | ForEach-Object {
+            [ordered]@{ name = [string]$_.FriendlyName; media = [string]$_.MediaType; bus = [string]$_.BusType; size = [int64]$_.Size; health = [string]$_.HealthStatus } })
         }
         """;
 
@@ -126,7 +138,7 @@ internal static class InventoryScript
         }
         """;
 
-    private const string BaoMatMang = """
+    private const string BaoMat = """
         Sec 'defender' {
           $m = Get-MpComputerStatus -ErrorAction Stop
           $r.defender = [ordered]@{ amService = [bool]$m.AMServiceEnabled; antivirus = [bool]$m.AntivirusEnabled; realTime = [bool]$m.RealTimeProtectionEnabled; signatureUpdated = (D $m.AntivirusSignatureLastUpdated) }
@@ -140,16 +152,6 @@ internal static class InventoryScript
         Sec 'firewall' {
           $r.firewall = @(Get-NetFirewallProfile -ErrorAction Stop | ForEach-Object {
             [ordered]@{ name = [string]$_.Name; enabled = ([string]$_.Enabled -eq 'True') } })
-        }
-
-        Sec 'network' {
-          $r.adapters = @(Get-NetAdapter -Physical -ErrorAction Stop | ForEach-Object {
-            [ordered]@{ name = [string]$_.Name; desc = [string]$_.InterfaceDescription; media = [string]$_.PhysicalMediaType; status = [string]$_.Status } })
-        }
-
-        Sec 'physicalDisks' {
-          $r.physicalDisks = @(Get-PhysicalDisk -ErrorAction Stop | ForEach-Object {
-            [ordered]@{ name = [string]$_.FriendlyName; media = [string]$_.MediaType; bus = [string]$_.BusType; size = [int64]$_.Size; health = [string]$_.HealthStatus } })
         }
         """;
 
@@ -175,18 +177,43 @@ internal static class InventoryScript
         }
         """;
 
-    /// <summary>
-    /// Nhóm không bị tác vụ nào trong hàng đợi làm thay đổi (kích hoạt Windows, dịch vụ và lịch sử Windows Update):
-    /// đọc nền một lần từ đầu lượt chạy rồi dùng cho cả lượt. "Đang chờ khởi động lại" nằm ở nhóm khác nên vẫn đọc mới.
-    /// </summary>
-    public const string StableGroup = "banQuyenCapNhat";
+    /// <summary>Đọc lại sau mọi tác vụ thay đổi máy: ổ đĩa, BitLocker, chờ khởi động lại, tài khoản.</summary>
+    public const string State = "trangThai";
 
-    /// <summary>Các nhóm chạy song song: tên nhóm và script đầy đủ (đầu + các phần + cuối).</summary>
-    public static IReadOnlyList<(string Name, string Script)> Groups { get; } =
+    /// <summary>Cấu hình và phần cứng.</summary>
+    public const string Hardware = "phanCung";
+
+    /// <summary>Kích hoạt Windows, dịch vụ và lịch sử Windows Update.</summary>
+    public const string Licensing = "banQuyenCapNhat";
+
+    /// <summary>Diệt virus, tường lửa: có thể đổi khi cài phần mềm (Kaspersky, ESET).</summary>
+    public const string Security = "baoMat";
+
+    /// <summary>Thiết bị, ứng dụng khởi động, ứng dụng đã cài: đọc lại sau mọi tác vụ thay đổi máy.</summary>
+    public const string Apps = "thietBiUngDung";
+
+    /// <summary>Các nhóm chạy song song: tên nhóm, script đầy đủ (đầu + các phần + cuối) và khi nào phải đọc lại trong một lượt chạy.</summary>
+    public static IReadOnlyList<InventoryGroup> Groups { get; } =
     [
-        ("cauHinh", Header + "\n" + CauHinh + "\n" + Footer),
-        (StableGroup, Header + "\n" + BanQuyenCapNhat + "\n" + Footer),
-        ("baoMatMang", Header + "\n" + BaoMatMang + "\n" + Footer),
-        ("thietBiUngDung", Header + "\n" + ThietBiUngDung + "\n" + Footer),
+        new(State, Header + "\n" + TrangThai + "\n" + Footer, RefreshAfter.AnyChange),
+        new(Hardware, Header + "\n" + PhanCung + "\n" + Footer, RefreshAfter.NextRun),
+        new(Licensing, Header + "\n" + BanQuyenCapNhat + "\n" + Footer, RefreshAfter.NextRun),
+        new(Security, Header + "\n" + BaoMat + "\n" + Footer, RefreshAfter.SoftwareInstall),
+        new(Apps, Header + "\n" + ThietBiUngDung + "\n" + Footer, RefreshAfter.AnyChange),
     ];
 }
+
+/// <summary>Trong một lượt chạy, dữ liệu của nhóm hết giá trị sau việc gì.</summary>
+internal enum RefreshAfter
+{
+    /// <summary>Mọi tác vụ thay đổi máy.</summary>
+    AnyChange,
+
+    /// <summary>Cài phần mềm; các tác vụ khác không ảnh hưởng.</summary>
+    SoftwareInstall,
+
+    /// <summary>Không tác vụ nào trong hàng đợi làm thay đổi: đọc một lần, dùng cho cả lượt.</summary>
+    NextRun,
+}
+
+internal sealed record InventoryGroup(string Name, string Script, RefreshAfter Refresh);

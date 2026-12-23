@@ -265,7 +265,7 @@ public sealed class InventoryCheckTests
         // 02/11/2026: kiểm tra BitLocker dùng dữ liệu đọc trước khi "Tắt BitLocker" chạy → báo "đang mã hóa (92%)".
         var invalidated = 0;
         var forwarded = new List<TaskStatusUpdate>();
-        var p = new InventoryRefreshProgress(new SyncProgress(forwarded), new HashSet<string>(StringComparer.Ordinal) { "win.bitlocker.off" }, () => invalidated++);
+        var p = new InventoryRefreshProgress(new SyncProgress(forwarded), new HashSet<string>(StringComparer.Ordinal) { "win.bitlocker.off" }, _ => invalidated++);
 
         p.Report(new TaskStatusUpdate("win.bitlocker.off", TaskState.Running, "Đang giải mã", 1));
         Assert.Equal(0, invalidated);
