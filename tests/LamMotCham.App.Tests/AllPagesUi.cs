@@ -212,10 +212,18 @@ internal static class AllPagesUi
     {
         box.Width = 200;
         box.Height = 38;
+        Initialize(box);
         Layout(box);
         var text = ConfirmDialogUiTests.Descendants<ScrollContentPresenter>(box).Single();
         var x = text.TransformToAncestor(box).Transform(new Point(0, 0)).X;
         Assert.True(x is >= 9 and <= 13, $"{box.GetType().Name}: chữ thụt vào {x} px, mong đợi khoảng 11 px.");
+    }
+
+    /// <summary>Điều khiển tạo bằng mã, không nằm trong cửa sổ: phải khởi tạo xong thì WPF mới áp giao diện (Style, Template).</summary>
+    private static void Initialize(FrameworkElement element)
+    {
+        element.BeginInit();
+        element.EndInit();
     }
 
     /// <summary>SplitPanel.StickySide: khối phụ theo vị trí cuộn, và dừng ở đáy khối chính.</summary>
@@ -226,6 +234,7 @@ internal static class AllPagesUi
         panel.Children.Add(new Border { Height = 2000 });
         panel.Children.Add(side);
         var scroller = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden };
+        Initialize(scroller);
 
         double TopAfterScroll(double offset)
         {
