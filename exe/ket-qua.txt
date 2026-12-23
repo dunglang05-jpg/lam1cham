@@ -1,0 +1,8 @@
+SHA-256 c9af1e5ca84e7dbbd56827a926a072f8d2e3638ceb901173d8a83ddd675ccfde (mong đợi c9af1e5ca84e7dbbd56827a926a072f8d2e3638ceb901173d8a83ddd675ccfde)
+
+ProductVersion : 1.2.1+2f7878af59d70b791456efbf8af98d2bd33dd7f6
+FileVersion    : 1.2.1.0
+
+Mở cửa sổ sau 2 giây; đã thoát: False; tiêu đề: Làm 1 Chạm · Đăng nhập
+Số phần tử có chữ: 21
+Sau 10 giây vẫn chạy: True; bộ nhớ: 251 MB
