@@ -200,7 +200,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <DockPanel Margin="16,10,16,0">
+                    <DockPanel Margin="16,6,16,12">
                         <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Command="{Binding ToggleTechCommand}" Content="Hiện/ẩn nguồn cài" />
                         <CheckBox IsChecked="{Binding RecommendedSelected}" Content="Chọn bộ khuyến nghị" FontSize="12" VerticalAlignment="Center" />
                     </DockPanel>

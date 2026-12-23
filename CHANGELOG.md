@@ -17,7 +17,7 @@ Tinh chỉnh giao diện trên nền 1.2.1. **Không thêm, không bớt tính n
 - Khung "Danh sách đã chọn" đứng yên khi cuộn danh mục; nút "Cài … ứng dụng" đưa lên trên danh sách nên luôn thấy.
 
 **Kiểm tra & Bàn giao (`handover`) 0.5.4**
-- Bỏ câu lặp "Ứng dụng phát hiện thiết bị; kỹ thuật viên cần thử thật." ở từng mục phần cứng khi chưa kiểm tra (vẫn xem được khi rê chuột); màn hình rộng xếp 2 cột; khung tóm tắt đứng yên khi cuộn; tên điều kiện dài không bị cắt.
+- Bỏ câu lặp "Ứng dụng phát hiện thiết bị; kỹ thuật viên cần thử thật." ở từng mục phần cứng khi chưa kiểm tra (vẫn xem được khi rê chuột); màn hình rộng xếp 2 cột; khung tóm tắt đứng yên khi cuộn, nút "Tạo báo cáo bàn giao" đưa lên trên danh sách điều kiện nên luôn thấy; tên điều kiện dài không bị cắt.
 
 **Tổng quan (`overview`) 0.7.4**
 - Lời nhắc khi chưa đọc máy gọi đúng tên nút; thẻ thiết bị trống có dòng giải thích; nhãn "thiết lập" không còn bị cắt.

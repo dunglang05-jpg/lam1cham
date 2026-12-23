@@ -93,10 +93,17 @@
                     </c:RingProgress>
                     <TextBlock Text="{Binding SummaryTitle}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
                     <WrapPanel HorizontalAlignment="Center" Margin="0,8,0,8">
-                        <c:StatusChip State="pass" Text="{Binding SummaryPass}" Height="22" Margin="0,0,6,4" />
-                        <c:StatusChip State="attention" Text="{Binding SummaryAttention}" Height="22" Margin="0,0,6,4" />
-                        <c:StatusChip State="unchecked" Text="{Binding SummaryUnchecked}" Height="22" Margin="0,0,0,4" />
+                        <c:StatusChip State="pass" Padding="7,0" Text="{Binding SummaryPass}" Height="22" Margin="0,0,6,4" />
+                        <c:StatusChip State="attention" Padding="7,0" Text="{Binding SummaryAttention}" Height="22" Margin="0,0,6,4" />
+                        <c:StatusChip State="unchecked" Padding="7,0" Text="{Binding SummaryUnchecked}" Height="22" Margin="0,0,0,4" />
                     </WrapPanel>
+                    <!-- Nút nằm trên danh sách điều kiện để luôn thấy trên màn hình laptop 1366×768 -->
+                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding CreateReportCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,2,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <c:GlyphIcon Key="report" Margin="0,0,7,0" />
+                            <TextBlock Text="Tạo báo cáo bàn giao" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
 
                     <TextBlock Text="Điều kiện bàn giao" Style="{StaticResource GroupLabel}" />
                     <ItemsControl ItemsSource="{Binding Conditions}" Focusable="False">
@@ -119,13 +126,6 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-
-                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding CreateReportCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,15,0,0">
-                        <StackPanel Orientation="Horizontal">
-                            <c:GlyphIcon Key="report" Margin="0,0,7,0" />
-                            <TextBlock Text="Tạo báo cáo bàn giao" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
                 </StackPanel>
             </Border>
         </c:SplitPanel>
