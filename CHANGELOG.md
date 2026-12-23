@@ -16,9 +16,31 @@ Giảm thời gian cài phần mềm (PO yêu cầu 23/12/2026). Vẫn chỉ m�
 - Trình cài thoát là sang bước tiếp, kể cả khi nó mở luôn ứng dụng vừa cài.
 - Tìm ứng dụng sau khi cài mỗi 1 giây (trước là 5 giây).
 - Máy chủ ngừng gửi dữ liệu 60 giây thì báo lỗi mạng và chuyển cách cài khác, không treo hàng đợi.
+- Khung "Danh sách đã chọn" đứng yên khi cuộn danh mục; nút "Cài … ứng dụng" đưa lên trên danh sách nên luôn thấy.
 
 **Lõi điều phối tác vụ (`engine`) 0.5.0**
 - Hàng đợi biết trình cài nào còn chờ tải. Chỉ đổi thứ tự trong nhóm trình cài liền nhau, không vượt qua tác vụ loại khác hay phụ thuộc. Báo cáo giữ thứ tự đã chọn.
+
+Tinh chỉnh giao diện trên nền 1.2.1. **Không thêm, không bớt tính năng**, giữ nguyên màu, bố cục và thanh bên.
+
+**Khung ứng dụng (`shell`) 0.13.2**
+- Chữ phụ, nhãn trạng thái và liên kết đậm hơn để dễ đọc (tương phản từ 4,5:1 trên nền trắng và nền nhãn).
+- Mở trang mới luôn về đầu trang; trước đây giữ vị trí cuộn của trang trước.
+- Ô nhập: chữ không còn thụt vào gấp đôi, khớp với chữ gợi ý. Ô chọn (ổ đĩa, phiên bản Office…) cùng kiểu với ô nhập thay cho ô xám mặc định của Windows.
+- Icon trong nút lấy theo màu chữ của nút; trước đây icon xanh lá/tím chìm trên nền xanh.
+- Tiêu đề thẻ dùng chung một cỡ và độ đậm.
+
+**Kiểm tra & Bàn giao (`handover`) 0.5.4**
+- Bỏ câu lặp "Ứng dụng phát hiện thiết bị; kỹ thuật viên cần thử thật." ở từng mục phần cứng khi chưa kiểm tra (vẫn xem được khi rê chuột); màn hình rộng xếp 2 cột; khung tóm tắt đứng yên khi cuộn, nút "Tạo báo cáo bàn giao" đưa lên trên danh sách điều kiện nên luôn thấy; tên điều kiện dài không bị cắt.
+
+**Tổng quan (`overview`) 0.7.4**
+- Lời nhắc khi chưa đọc máy gọi đúng tên nút; thẻ thiết bị trống có dòng giải thích; nhãn "thiết lập" không còn bị cắt.
+
+**Dọn dẹp (`cleanup`) 0.4.2**
+- Chưa quét thì ghi "Chưa biết dung lượng có thể dọn" thay vì "khoảng 0 B".
+
+**Ổ đĩa & Tài khoản (`disk`) 0.6.5**
+- Ô chọn ổ và ô nhập theo kiểu mới của khung ứng dụng.
 
 ## 1.2.1 — 30/11/2026
 

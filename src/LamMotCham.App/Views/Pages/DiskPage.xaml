@@ -19,7 +19,7 @@
                         <Border Style="{StaticResource IconTile}" Width="32" Height="32" CornerRadius="9" Margin="0,0,10,0">
                             <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=disk}" Width="18" Height="18" Style="{StaticResource IconImage}" />
                         </Border>
-                        <TextBlock Text="Dung lượng ổ đĩa" FontSize="13" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                        <TextBlock Text="Dung lượng ổ đĩa" Style="{StaticResource CardTitle}" />
                     </StackPanel>
                     <TextBlock Text="Chưa đọc thông tin ổ đĩa. Bấm “Làm mới thông tin”." Style="{StaticResource Secondary}"
                                Visibility="{Binding HasDrives, Converter={StaticResource Vis}, ConverterParameter=invert}" />
@@ -40,7 +40,7 @@
                                             <c:StatusChip State="{Binding EncryptionKey}" Text="{Binding EncryptionText}" Height="22" />
                                         </StackPanel>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Label}" FontSize="14" FontWeight="ExtraBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Label}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                             <TextBlock FontSize="11" Foreground="{StaticResource Text2Brush}" TextTrimming="CharacterEllipsis">
                                                 <Run Text="{Binding Type, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Size, Mode=OneWay}" />
                                             </TextBlock>
@@ -63,7 +63,7 @@
                         <Border Style="{StaticResource IconTilePurple}" Width="32" Height="32" CornerRadius="9" Margin="0,0,10,0">
                             <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=user}" Width="18" Height="18" Style="{StaticResource IconImage}" />
                         </Border>
-                        <TextBlock Text="Tài khoản người dùng" FontSize="13" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                        <TextBlock Text="Tài khoản người dùng" Style="{StaticResource CardTitle}" />
                     </DockPanel>
                     <TextBlock Text="{Binding UsersMessage}" Style="{StaticResource Secondary}" Margin="0,6,0,0"
                                Visibility="{Binding UsersMessage, Converter={StaticResource NotEmpty}}" />
@@ -131,7 +131,7 @@
                         <Border Style="{StaticResource IconTileAmber}" Width="32" Height="32" CornerRadius="9" Margin="0,0,10,0">
                             <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=pie}" Width="18" Height="18" Style="{StaticResource IconImage}" />
                         </Border>
-                        <TextBlock Text="Chia ổ đĩa" FontSize="13" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                        <TextBlock Text="Chia ổ đĩa" Style="{StaticResource CardTitle}" />
                     </DockPanel>
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -201,8 +201,8 @@
                         <Border Style="{StaticResource IconTileCyan}" Width="32" Height="32" CornerRadius="9" Margin="0,0,10,0">
                             <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=laptop}" Width="18" Height="18" Style="{StaticResource IconImage}" />
                         </Border>
-                        <TextBlock VerticalAlignment="Center" FontSize="13">
-                            <Run Text="Tên máy tính" FontWeight="ExtraBold" /><Run Text="   " /><Run Text="{Binding CurrentName, Mode=OneWay}" Foreground="{StaticResource Text2Brush}" />
+                        <TextBlock VerticalAlignment="Center" FontSize="14">
+                            <Run Text="Tên máy tính" FontWeight="SemiBold" /><Run Text="   " /><Run Text="{Binding CurrentName, Mode=OneWay}" Foreground="{StaticResource Text2Brush}" />
                         </TextBlock>
                     </DockPanel>
                     <TextBlock Text="Tên mới" FontSize="11" Foreground="{StaticResource Text2Brush}" Margin="0,0,0,4" />

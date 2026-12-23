@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace LamMotCham.App.Controls;
 
@@ -27,6 +28,28 @@ public sealed class SplitPanel : Panel
 
     public static readonly DependencyProperty StackBelowProperty = DependencyProperty.Register(
         nameof(StackBelow), typeof(double), typeof(SplitPanel), new FrameworkPropertyMetadata(860.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
+
+    /// <summary>Khối phụ đứng yên khi cuộn trang (chỉ khi hai khối nằm cạnh nhau và khối chính cao hơn).</summary>
+    public static readonly DependencyProperty StickySideProperty = DependencyProperty.Register(
+        nameof(StickySide), typeof(bool), typeof(SplitPanel), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsArrange));
+
+    /// <summary>Khoảng cách từ mép trên vùng cuộn tới khối phụ khi đang đứng yên.</summary>
+    private const double StickyTop = 14;
+
+    private readonly TranslateTransform _stickyShift = new();
+    private ScrollViewer? _scroller;
+
+    public SplitPanel()
+    {
+        Loaded += (_, _) => UpdateSticky(RenderSize);
+        Unloaded += (_, _) => Detach();
+    }
+
+    public bool StickySide
+    {
+        get => (bool)GetValue(StickySideProperty);
+        set => SetValue(StickySideProperty, value);
+    }
 
     public double SideWidth
     {
@@ -98,7 +121,51 @@ public sealed class SplitPanel : Panel
         var (mainWidth, sideWidth) = Widths(finalSize.Width);
         main.Arrange(new Rect(0, 0, mainWidth, finalSize.Height));
         side.Arrange(new Rect(mainWidth + Gap, 0, sideWidth, finalSize.Height));
+        UpdateSticky(finalSize);
         return finalSize;
+    }
+
+    private void OnScrolled(object sender, ScrollChangedEventArgs e) => UpdateSticky(RenderSize);
+
+    private void Detach()
+    {
+        if (_scroller is not null)
+        {
+            _scroller.ScrollChanged -= OnScrolled;
+            _scroller = null;
+        }
+    }
+
+    /// <summary>Dịch khối phụ theo vị trí cuộn. Chỉ đổi RenderTransform nên không phải tính lại bố cục khi cuộn.</summary>
+    private void UpdateSticky(Size size)
+    {
+        if (!StickySide || Pair() is not (_, { } side))
+        {
+            return;
+        }
+
+        if (_scroller is null)
+        {
+            for (var p = VisualTreeHelper.GetParent(this); p is not null; p = VisualTreeHelper.GetParent(p))
+            {
+                if (p is ScrollViewer found)
+                {
+                    _scroller = found;
+                    found.ScrollChanged += OnScrolled;
+                    break;
+                }
+            }
+        }
+
+        if (!ReferenceEquals(side.RenderTransform, _stickyShift))
+        {
+            side.RenderTransform = _stickyShift;
+        }
+
+        // Chỗ còn dịch được: tới đáy khối chính thì dừng, nên khối phụ cao hơn màn hình vẫn xem được hết khi cuộn tới cuối.
+        var room = IsStacked(size.Width) || _scroller is null ? 0 : Math.Max(0, size.Height - side.DesiredSize.Height);
+        var above = room > 0 ? -TransformToAncestor(_scroller!).Transform(default).Y : 0;
+        _stickyShift.Y = above > 0 ? Math.Min(above + StickyTop, room) : 0;
     }
 
     private bool IsStacked(double width) => width < StackBelow;

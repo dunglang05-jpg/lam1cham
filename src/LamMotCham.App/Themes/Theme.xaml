@@ -17,7 +17,8 @@
     <SolidColorBrush x:Key="PrimarySoftBrush" Color="#F3F8FF" />
     <SolidColorBrush x:Key="HeadingBrush" Color="#1D1D1F" />
     <SolidColorBrush x:Key="TextBrush" Color="#1D1D1F" />
-    <SolidColorBrush x:Key="Text2Brush" Color="#86868B" />
+    <!-- Chữ phụ: đậm vừa đủ để đọc được cỡ 11–12 px trên nền trắng/xám nhạt (tương phản từ 4,5:1) -->
+    <SolidColorBrush x:Key="Text2Brush" Color="#6E6E73" />
     <SolidColorBrush x:Key="Text3Brush" Color="#515154" />
     <SolidColorBrush x:Key="BackgroundBrush" Color="#F5F5F7" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
@@ -27,9 +28,9 @@
     <SolidColorBrush x:Key="ControlLineBrush" Color="#D2D2D7" />
     <SolidColorBrush x:Key="OutlineBrush" Color="#C7C7CC" />
     <SolidColorBrush x:Key="ChipGrayBrush" Color="#F2F2F7" />
-    <SolidColorBrush x:Key="ChipGrayTextBrush" Color="#6E6E73" />
+    <SolidColorBrush x:Key="ChipGrayTextBrush" Color="#5C5C61" />
     <SolidColorBrush x:Key="SuccessBrush" Color="#34C759" />
-    <SolidColorBrush x:Key="SuccessTextBrush" Color="#248A3D" />
+    <SolidColorBrush x:Key="SuccessTextBrush" Color="#1C7430" />
     <SolidColorBrush x:Key="SuccessTintBrush" Color="#E9F9EE" />
     <SolidColorBrush x:Key="SuccessLineBrush" Color="#BDEBC9" />
     <SolidColorBrush x:Key="WarningBrush" Color="#FF9F0A" />
@@ -58,7 +59,7 @@
         <GradientStop Color="#ECECF0" Offset="1" />
     </LinearGradientBrush>
     <SolidColorBrush x:Key="SourceListLineBrush" Color="#DCDCE1" />
-    <SolidColorBrush x:Key="SourceListLabelBrush" Color="#8E8E93" />
+    <SolidColorBrush x:Key="SourceListLabelBrush" Color="#636368" />
     <LinearGradientBrush x:Key="NavActiveBrush" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#1A88FF" Offset="0" />
         <GradientStop Color="#0A74F2" Offset="1" />
@@ -149,6 +150,20 @@
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{StaticResource HeadingBrush}" />
+    </Style>
+    <!-- Tiêu đề thẻ: một kiểu chung cho mọi trang -->
+    <Style x:Key="CardTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource HeadingBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- Nhãn nhóm nhỏ trong thẻ -->
+    <Style x:Key="GroupLabel" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource Text2Brush}" />
+        <Setter Property="Margin" Value="0,14,0,2" />
     </Style>
     <Style x:Key="Body" TargetType="TextBlock">
         <Setter Property="FontSize" Value="14" />
@@ -679,7 +694,8 @@
         </Setter>
     </Style>
 
-    <!-- Ô nhập: viền mảnh; khi focus có quầng xanh bên ngoài (không làm xô lệch bố cục) -->
+    <!-- Ô nhập: viền mảnh; khi focus có quầng xanh bên ngoài (không làm xô lệch bố cục).
+         Không đặt lề theo Padding ở PART_ContentHost: WPF đã tự áp Padding vào đó, đặt thêm thì chữ bị thụt gấp đôi. -->
     <Style TargetType="TextBox">
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
         <Setter Property="FontSize" Value="14" />
@@ -696,7 +712,7 @@
                     <Grid>
                         <Border x:Name="Halo" Margin="-3" CornerRadius="11" BorderBrush="#59007AFF" BorderThickness="3" Opacity="0" />
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{StaticResource ControlLineBrush}" BorderThickness="1" CornerRadius="8">
-                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Focusable="False" />
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Focusable="False" />
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -729,7 +745,7 @@
                     <Grid>
                         <Border x:Name="Halo" Margin="-3" CornerRadius="11" BorderBrush="#59007AFF" BorderThickness="3" Opacity="0" />
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{StaticResource ControlLineBrush}" BorderThickness="1" CornerRadius="8">
-                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Focusable="False" />
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Focusable="False" />
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -743,12 +759,90 @@
         </Setter>
     </Style>
 
+    <!-- Ô chọn: cùng kiểu với ô nhập (trước đây là ô xám mặc định của Windows) -->
+    <Style TargetType="ComboBoxItem">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryTintBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="ComboBox">
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
         <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+        <Setter Property="Background" Value="White" />
         <Setter Property="MinHeight" Value="34" />
-        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="Padding" Value="12,0,30,0" />
+        <Setter Property="Cursor" Value="Hand" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="MaxDropDownHeight" Value="280" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <ToggleButton x:Name="Toggle" Focusable="False" ClickMode="Press"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border Background="Transparent" />
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{StaticResource ControlLineBrush}" BorderThickness="1" CornerRadius="8" IsHitTestVisible="False">
+                            <Grid>
+                                <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                  Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                <Path Data="M0,0 L4,4 L8,0" Stroke="{StaticResource Text2Brush}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,1,12,0" />
+                            </Grid>
+                        </Border>
+                        <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="4" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade"
+                               IsOpen="{TemplateBinding IsDropDownOpen}">
+                            <Border Background="White" BorderBrush="#D9D9DE" BorderThickness="1" CornerRadius="9" Padding="4"
+                                    MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsDropDownOpen" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource DisabledBrush}" />
+                            <Setter Property="Foreground" Value="#A1A1A6" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- Thanh cuộn mảnh kiểu macOS: ẩn mờ, rê chuột thì đậm và to hơn -->
@@ -1036,7 +1130,7 @@
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="MinHeight" Value="28" />
         <Setter Property="Padding" Value="6,0" />
-        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
     </Style>
 
     <!-- Tooltip kiểu macOS -->

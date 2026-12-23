@@ -224,8 +224,9 @@
             </Border>
 
             <!-- Nội dung mô-đun -->
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-                <ContentControl x:Name="PageHost" Content="{Binding CurrentPageViewModel, NotifyOnTargetUpdated=True}" Margin="22,20" Focusable="False">
+            <ScrollViewer x:Name="PageScroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <ContentControl x:Name="PageHost" Content="{Binding CurrentPageViewModel, NotifyOnTargetUpdated=True}" Margin="22,20" Focusable="False"
+                                Binding.TargetUpdated="OnPageChanged">
                     <ContentControl.RenderTransform>
                         <TranslateTransform x:Name="PageSlide" />
                     </ContentControl.RenderTransform>

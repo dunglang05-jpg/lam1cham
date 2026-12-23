@@ -3,8 +3,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using LamMotCham.App.Controls;
 using LamMotCham.App.Views;
 using LamMotCham.App.Views.Pages;
 using LamMotCham.Core.Orchestration;
@@ -100,6 +102,13 @@ internal static class AllPagesUi
                 Assert.True(ConfirmDialogUiTests.Descendants<TextBlock>(view).Any(t => !string.IsNullOrWhiteSpace(t.Text)), $"Trang {page} không hiện chữ nào.");
             }
 
+            stage("ô nhập không thụt chữ gấp đôi");
+            CheckInputPadding(new TextBox { Text = "100" });
+            CheckInputPadding(new PasswordBox { Password = "100" });
+
+            stage("khung bên đứng yên khi cuộn");
+            CheckStickySide();
+
             // Hộp tiến độ khi đang chạy: một app đang tải, một app chờ, một tác vụ tối ưu đang thực hiện.
             stage("hộp tiến độ");
             var app = vm.Rows.Values.First(r => r.Entry.Category == TaskCategory.Software);
@@ -123,7 +132,7 @@ internal static class AllPagesUi
             Assert.DoesNotContain(texts, t => t.Contains(" · ", StringComparison.Ordinal) && t.Split(" · ").Length > 2);
             if (Environment.GetEnvironmentVariable("L1C_ANH_CHUP") is { Length: > 0 } dir)
             {
-                Save(overlay, 1366, 768, Path.Combine(dir, "1366x768-9-HopTienDo.png"));
+                Save(overlay, 1366, 768, new Thickness(0), Path.Combine(dir, "1366x768-9-HopTienDo.png"));
             }
 
             // Hộp tiến độ ở trạng thái "Đang thực hiện" (số % lớn, thanh chia ô theo tác vụ, thanh nhỏ dưới app đang tải).
@@ -147,7 +156,7 @@ internal static class AllPagesUi
             Assert.Equal("pending", waiting.SegmentKey);
             if (Environment.GetEnvironmentVariable("L1C_ANH_CHUP") is { Length: > 0 } dir2)
             {
-                Save(running, 1366, 768, Path.Combine(dir2, "1366x768-9b-HopTienDo-DangChay.png"));
+                Save(running, 1366, 768, new Thickness(0), Path.Combine(dir2, "1366x768-9b-HopTienDo-DangChay.png"));
             }
 
             SetPrivate(nameof(MainViewModel.IsRunning), false);
@@ -161,7 +170,9 @@ internal static class AllPagesUi
             if (Environment.GetEnvironmentVariable("L1C_ANH_CHUP") is { Length: > 0 } shots)
             {
                 Directory.CreateDirectory(shots);
-                // Trang dựng riêng (MainWindow cần icon trong gói EXE, trình chạy test không có): bề rộng = màn hình trừ thanh bên.
+                // Trang dựng riêng (MainWindow cần icon trong gói EXE, trình chạy test không có): bề rộng = màn hình trừ thanh bên (232),
+                // lề và phông như MainWindow để ảnh giống ứng dụng thật.
+                var margin = new Thickness(18, 14, 18, 14);
                 foreach (var (w, h) in new[] { (1366, 768), (1920, 1080) })
                 {
                     foreach (var page in Enum.GetValues<LamMotCham.Presentation.ViewModels.Page>())
@@ -171,7 +182,7 @@ internal static class AllPagesUi
                         var pageVm = vm.CurrentPageViewModel;
                         var view = views[pageVm.GetType()]();
                         view.DataContext = pageVm;
-                        Save(view, w - 260, h - 70, Path.Combine(shots, $"{w}x{h}-{(int)page}-{page}.png"));
+                        Save(view, w - 232, h - 91, margin, Path.Combine(shots, $"{w}x{h}-{(int)page}-{page}.png"));
                     }
                 }
 
@@ -182,7 +193,7 @@ internal static class AllPagesUi
                     vm.CurrentPage = LamMotCham.Presentation.ViewModels.Page.Software;
                     var view = views[vm.CurrentPageViewModel.GetType()]();
                     view.DataContext = vm.CurrentPageViewModel;
-                    Save(view, 1366 - 260, 1400, Path.Combine(shots, "1366x768-1b-Software-mo-phien-ban.png"));
+                    Save(view, 1366 - 232, 1400, margin, Path.Combine(shots, "1366x768-1b-Software-mo-phien-ban.png"));
                     multi.VariantsOpen = false;
                 }
 
@@ -196,9 +207,60 @@ internal static class AllPagesUi
         }
     }
 
-    /// <summary>Bố cục rồi vẽ ra PNG (nền trắng như cửa sổ).</summary>
-    private static void Save(FrameworkElement view, int width, int height, string path)
+    /// <summary>Chữ trong ô nhập cách mép ô đúng một lần Padding (10) + viền; trước đây bị cộng hai lần nên lệch với chữ gợi ý.</summary>
+    private static void CheckInputPadding(Control box)
     {
+        box.Width = 200;
+        box.Height = 38;
+        Initialize(box);
+        Layout(box);
+        var text = ConfirmDialogUiTests.Descendants<ScrollContentPresenter>(box).Single();
+        var x = text.TransformToAncestor(box).Transform(new Point(0, 0)).X;
+        Assert.True(x is >= 9 and <= 13, $"{box.GetType().Name}: chữ thụt vào {x} px, mong đợi khoảng 11 px.");
+    }
+
+    /// <summary>Điều khiển tạo bằng mã, không nằm trong cửa sổ: phải khởi tạo xong thì WPF mới áp giao diện (Style, Template).</summary>
+    private static void Initialize(FrameworkElement element)
+    {
+        element.BeginInit();
+        element.EndInit();
+    }
+
+    /// <summary>SplitPanel.StickySide: khối phụ theo vị trí cuộn, và dừng ở đáy khối chính.</summary>
+    private static void CheckStickySide()
+    {
+        var side = new Border { Height = 200, VerticalAlignment = VerticalAlignment.Top };
+        var panel = new SplitPanel { SideWidth = 270, StackBelow = 500, StickySide = true };
+        panel.Children.Add(new Border { Height = 2000 });
+        panel.Children.Add(side);
+        var scroller = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden };
+        Initialize(scroller);
+
+        double TopAfterScroll(double offset)
+        {
+            scroller.ScrollToVerticalOffset(offset);
+            Layout(scroller);
+            return side.TransformToAncestor(scroller).Transform(new Point(0, 0)).Y;
+        }
+
+        Layout(scroller);
+        Assert.Equal(0, TopAfterScroll(0), 1);
+        Assert.Equal(14, TopAfterScroll(600), 1);
+        Assert.Equal(0, TopAfterScroll(0), 1);
+        side.Height = 1900;
+        Assert.Equal(900 - 1900, TopAfterScroll(5000), 1);
+    }
+
+    /// <summary>Bố cục rồi vẽ ra PNG, với phông, cỡ chữ, màu nền như cửa sổ thật.</summary>
+    private static void Save(FrameworkElement content, int width, int height, Thickness margin, string path)
+    {
+        var view = new Border { Child = content, Padding = margin };
+        view.SetResourceReference(Border.BackgroundProperty, "BackgroundBrush");
+        view.SetResourceReference(TextElement.FontFamilyProperty, "UiFont");
+        view.SetResourceReference(TextElement.ForegroundProperty, "TextBrush");
+        TextElement.SetFontSize(view, 14);
+        TextOptions.SetTextFormattingMode(view, TextFormattingMode.Display);
+        view.UseLayoutRounding = true;
         view.Measure(new Size(width, height));
         view.Arrange(new Rect(0, 0, width, height));
         view.UpdateLayout();

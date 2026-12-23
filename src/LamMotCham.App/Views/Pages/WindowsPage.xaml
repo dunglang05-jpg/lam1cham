@@ -16,7 +16,7 @@
                             <Border Style="{StaticResource IconTileGreen}" Width="32" Height="32" CornerRadius="9" Margin="0,0,10,0">
                                 <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=shield}" Width="18" Height="18" Style="{StaticResource IconImage}" />
                             </Border>
-                            <TextBlock Text="Thiết lập đề xuất" FontSize="13" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                            <TextBlock Text="Thiết lập đề xuất" Style="{StaticResource CardTitle}" />
                         </StackPanel>
                     <ItemsControl ItemsSource="{Binding Filters}" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="Nhóm thiết lập" VerticalAlignment="Center">
                         <ItemsControl.ItemsPanel>
