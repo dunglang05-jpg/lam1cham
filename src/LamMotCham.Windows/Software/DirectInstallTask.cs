@@ -61,6 +61,9 @@ public sealed class DirectInstallTask
     /// <summary>Lần chạy gần nhất đã khởi chạy trình cài (sau bước tải và kiểm tra chữ ký).</summary>
     public bool InstallerStarted { get; private set; }
 
+    /// <summary>Trình cài EXE không có tham số cài im lặng: hiện cửa sổ và chờ kỹ thuật viên bấm.</summary>
+    internal bool NeedsOperator => EffectiveKind == InstallKind.Exe && SplitArgs(SelectedVariant?.SilentArgs ?? Package.SilentArgs).Count == 0;
+
     internal InstallKind EffectiveKind => SelectedVariant?.Kind ?? Package.Kind;
 
     /// <summary>Link tải cho lần cài này: link của phiên bản đã chọn, hoặc link trực tiếp/dò link mới nhất.</summary>
@@ -140,10 +143,10 @@ public sealed class DirectInstallTask
             var args = SplitArgs(SelectedVariant?.SilentArgs ?? Package.SilentArgs);
             var watch = Stopwatch.StartNew();
             InstallerStarted = true;
-            ProcessResult result;
+            int exitCode;
             // Admin chưa khai báo tham số cài im lặng (Office, Kaspersky, ESET…): trình cài hiện cửa sổ và chờ kỹ thuật viên bấm.
             // Ghi rõ để người dùng không tưởng phần mềm bị treo (kiểm thử 01/11/2026: ESET chờ 60 phút không ai bấm).
-            var interactive = args.Count == 0 && EffectiveKind != InstallKind.Msi;
+            var interactive = NeedsOperator;
             if (interactive)
             {
                 context.Log.Info("Trình cài không có tham số cài im lặng: làm theo hướng dẫn trên cửa sổ trình cài.", taskId);
@@ -154,22 +157,25 @@ public sealed class DirectInstallTask
                 if (EffectiveKind == InstallKind.Msi)
                 {
                     List<string> msiArgs = ["/i", file.Path, "/qn", "/norestart", .. args];
-                    result = await ProcessRunner.RunAsync(WindowsEnvironment.SystemTool("msiexec.exe"), msiArgs, CancellationToken.None, killOnCancel: false).ConfigureAwait(false);
+                    exitCode = await ProcessRunner.RunInstallerAsync(WindowsEnvironment.SystemTool("msiexec.exe"), msiArgs).ConfigureAwait(false);
                 }
                 else
                 {
-                    result = await ProcessRunner.RunAsync(file.Path, args, CancellationToken.None, killOnCancel: false).ConfigureAwait(false);
+                    exitCode = await ProcessRunner.RunInstallerAsync(file.Path, args).ConfigureAwait(false);
                 }
             }
 
-            LastMetrics = metrics with { Install = watch.Elapsed, ExitCode = result.ExitCode };
-            context.Log.Info($"Trình cài đặt kết thúc với mã {result.ExitCode} sau {watch.Elapsed.TotalSeconds:0} giây.", taskId);
-            return Classify(result.ExitCode);
+            LastMetrics = metrics with { Install = watch.Elapsed, ExitCode = exitCode };
+            context.Log.Info($"Trình cài đặt kết thúc với mã {exitCode} sau {watch.Elapsed.TotalSeconds:0} giây.", taskId);
+            return Classify(exitCode);
         }
     }
 
     /// <summary>Thời gian chờ tối đa để ứng dụng xuất hiện sau khi trình cài thoát (một số bộ cài tiếp tục chạy nền).</summary>
     public TimeSpan DetectWait { get; init; } = TimeSpan.FromSeconds(90);
+
+    /// <summary>Khoảng cách giữa hai lần tìm ứng dụng: ngắn để sang ứng dụng tiếp theo ngay khi thấy (đọc registry, rất nhẹ).</summary>
+    private static readonly TimeSpan DetectInterval = TimeSpan.FromSeconds(1);
 
     public async Task<VerifyResult> VerifyAsync(CancellationToken cancellationToken)
     {
@@ -199,7 +205,7 @@ public sealed class DirectInstallTask
                 return VerifyResult.Attention("Cần chú ý — chưa xác minh ứng dụng sau cài: chưa thấy ứng dụng trong danh sách đã cài. Trình cài có thể vẫn đang chạy nền.");
             }
 
-            await Task.Delay(TimeSpan.FromSeconds(5), cancellationToken).ConfigureAwait(false);
+            await Task.Delay(DetectInterval, cancellationToken).ConfigureAwait(false);
         }
     }
 

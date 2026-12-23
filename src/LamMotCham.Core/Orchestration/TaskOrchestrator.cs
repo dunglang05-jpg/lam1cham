@@ -144,8 +144,17 @@ public sealed class TaskOrchestrator
 
         _log.Info($"Bắt đầu lượt chạy với {ordered.Count} task.");
 
-        foreach (var task in ordered)
+        var queue = ordered.ToList();
+        while (queue.Count > 0)
         {
+            var next = halt == RunHaltReason.None && !userToken.IsCancellationRequested ? NextIndex(queue, outcomes) : 0;
+            var task = queue[next];
+            queue.RemoveAt(next);
+            if (next > 0)
+            {
+                _log.Info($"Cài trước {task.Descriptor.DisplayName} trong lúc chờ tải {queue[0].Descriptor.DisplayName}.", task.Descriptor.Id);
+            }
+
             var d = task.Descriptor;
             TaskOutcome outcome;
 
@@ -588,6 +597,29 @@ public sealed class TaskOrchestrator
         VerifyOutcome.NotSupported => AttemptResult.Final(TaskState.NotSupported, verify.Detail ?? "Máy không hỗ trợ."),
         _ => AttemptResult.Final(TaskState.NeedsAttention, Join("Không xác minh được.", verify.Detail)),
     };
+
+    /// <summary>
+    /// Vị trí task chạy tiếp theo. Bình thường là task đầu hàng. Nếu đó là trình cài còn đang tải file thì lấy trình cài
+    /// đã sẵn sàng đứng ngay sau, chỉ trong nhóm trình cài liền nhau: không vượt qua tác vụ loại khác, không vượt phụ thuộc.
+    /// </summary>
+    private static int NextIndex(List<ITaskModule> queue, Dictionary<string, TaskOutcome> outcomes)
+    {
+        if (queue[0] is not IInstallReadiness { IsWaitingForDownload: true })
+        {
+            return 0;
+        }
+
+        for (var i = 1; i < queue.Count && queue[i].Descriptor.Kind == TaskKind.Installer; i++)
+        {
+            if (queue[i] is IInstallReadiness { CanRunEarly: true }
+                && queue[i].Descriptor.DependsOn.All(id => outcomes[id].State.IsTerminal()))
+            {
+                return i;
+            }
+        }
+
+        return 0;
+    }
 
     private static TaskOutcome? FindUnsatisfiedDependency(TaskDescriptor descriptor, Dictionary<string, TaskOutcome> outcomes) =>
         descriptor.DependsOn

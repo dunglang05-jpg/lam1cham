@@ -214,6 +214,34 @@ public sealed partial class WinGetClient
     }
 
     /// <summary>
+    /// Gói có bộ cài cho ngôn ngữ này không. Null khi không chắc (WinGet cũ, lỗi mạng): bên gọi cứ thử cài như thường.
+    /// </summary>
+    public async Task<bool?> HasInstallerForLocaleAsync(string packageId, string locale, CancellationToken cancellationToken)
+    {
+        var exe = RequireExe();
+        EnsureSafe(packageId);
+        var result = await ProcessRunner.RunAsync(
+            exe,
+            ["show", "--id", packageId, "--exact", "--source", "winget", "--locale", locale, "--accept-source-agreements", "--disable-interactivity"],
+            cancellationToken,
+            32_000).ConfigureAwait(false);
+        return ReadHasInstaller(result.ExitCode, result.StandardOutput);
+    }
+
+    /// <summary>
+    /// winget show in mã SHA256 của bộ cài phù hợp. Nhận theo 64 ký tự hex vì nhãn đổi theo ngôn ngữ Windows.
+    /// </summary>
+    internal static bool? ReadHasInstaller(int exitCode, string showOutput) => exitCode switch
+    {
+        0 => Sha256Regex().IsMatch(showOutput ?? ""),
+        NoApplicableInstaller => false,
+        _ => null,
+    };
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"(?<![0-9A-Fa-f])[0-9A-Fa-f]{64}(?![0-9A-Fa-f])", System.Text.RegularExpressions.RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 500)]
+    private static partial System.Text.RegularExpressions.Regex Sha256Regex();
+
+    /// <summary>
     /// Có dòng "nhãn: giá trị" nào mà giá trị bắt đầu bằng tên nhà phát hành trong danh mục không.
     /// Không dựa vào chữ "Publisher" vì nhãn của WinGet đổi theo ngôn ngữ Windows.
     /// </summary>

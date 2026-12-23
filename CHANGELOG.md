@@ -4,6 +4,23 @@ Ghi theo bản ứng dụng, chia theo mô-đun (xem `docs/decisions/QD-002-Cau-
 
 ## Chưa phát hành
 
+Giảm thời gian cài phần mềm (PO yêu cầu 23/12/2026). Vẫn chỉ một trình cài chạy tại một thời điểm, vẫn kiểm tra chữ ký số ngay trước khi cài.
+
+**Phần mềm thiết yếu (`software`) 0.8.0**
+- Ứng dụng tới lượt mà file còn đang tải thì cài trước ứng dụng đã tải xong. Trình cài cần người bấm (Office, Kaspersky, ESET) không được lên trước.
+- Tải trước tối đa 3 file cùng lúc (trước là 2), để file nhỏ không phải xếp sau hai file lớn.
+- Ứng dụng cài qua WinGet: các lệnh kiểm tra chạy nền trong lúc ứng dụng khác đang cài.
+- Gói không có bản tiếng Việt thì bỏ luôn lần thử tiếng Việt; vẫn ưu tiên bản tiếng Việt khi có.
+- Nhận biết "đã cài" bằng registry trước, không thấy mới hỏi `winget list`.
+- File tải trước không có chữ ký hợp lệ (K-Lite) thì chuẩn bị WinGet ngay, không đợi tới lượt.
+- Trình cài thoát là sang bước tiếp, kể cả khi nó mở luôn ứng dụng vừa cài.
+- Tìm ứng dụng sau khi cài mỗi 1 giây (trước là 5 giây).
+- Máy chủ ngừng gửi dữ liệu 60 giây thì báo lỗi mạng và chuyển cách cài khác, không treo hàng đợi.
+- Khung "Danh sách đã chọn" đứng yên khi cuộn danh mục; nút "Cài … ứng dụng" đưa lên trên danh sách nên luôn thấy.
+
+**Lõi điều phối tác vụ (`engine`) 0.5.0**
+- Hàng đợi biết trình cài nào còn chờ tải. Chỉ đổi thứ tự trong nhóm trình cài liền nhau, không vượt qua tác vụ loại khác hay phụ thuộc. Báo cáo giữ thứ tự đã chọn.
+
 Tinh chỉnh giao diện trên nền 1.2.1. **Không thêm, không bớt tính năng**, giữ nguyên màu, bố cục và thanh bên.
 
 **Khung ứng dụng (`shell`) 0.13.2**
@@ -12,9 +29,6 @@ Tinh chỉnh giao diện trên nền 1.2.1. **Không thêm, không bớt tính n
 - Ô nhập: chữ không còn thụt vào gấp đôi, khớp với chữ gợi ý. Ô chọn (ổ đĩa, phiên bản Office…) cùng kiểu với ô nhập thay cho ô xám mặc định của Windows.
 - Icon trong nút lấy theo màu chữ của nút; trước đây icon xanh lá/tím chìm trên nền xanh.
 - Tiêu đề thẻ dùng chung một cỡ và độ đậm.
-
-**Phần mềm (`software`) 0.7.4**
-- Khung "Danh sách đã chọn" đứng yên khi cuộn danh mục; nút "Cài … ứng dụng" đưa lên trên danh sách nên luôn thấy.
 
 **Kiểm tra & Bàn giao (`handover`) 0.5.4**
 - Bỏ câu lặp "Ứng dụng phát hiện thiết bị; kỹ thuật viên cần thử thật." ở từng mục phần cứng khi chưa kiểm tra (vẫn xem được khi rê chuột); màn hình rộng xếp 2 cột; khung tóm tắt đứng yên khi cuộn, nút "Tạo báo cáo bàn giao" đưa lên trên danh sách điều kiện nên luôn thấy; tên điều kiện dài không bị cắt.

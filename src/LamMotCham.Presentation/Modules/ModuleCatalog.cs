@@ -30,7 +30,7 @@ public static class ModuleCatalog
 
     public static AppModule Overview { get; } = new("overview", "Tổng quan & Gói nhanh", "Tổng quan", "0.7.4", "home", "Thông tin máy, chọn gói thiết lập");
 
-    public static AppModule Software { get; } = new("software", "Phần mềm thiết yếu", "Phần mềm", "0.7.4", "download", "Danh sách từ Web Admin; ưu tiên link có chữ ký số (tải trước khi đang cài), WinGet dự phòng; xác minh sau khi cài");
+    public static AppModule Software { get; } = new("software", "Phần mềm thiết yếu", "Phần mềm", "0.8.0", "download", "Danh sách từ Web Admin; ưu tiên link có chữ ký số (tải trước khi đang cài), WinGet dự phòng; xác minh sau khi cài");
 
     public static AppModule Windows { get; } = new("windows", "Cài đặt & Tối ưu Windows", "Windows", "0.8.1", "gear", "Thiết lập Windows có hoàn tác, gồm tắt BitLocker");
 
@@ -40,7 +40,7 @@ public static class ModuleCatalog
 
     public static AppModule Handover { get; } = new("handover", "Kiểm tra & Bàn giao", "Bàn giao", "0.5.4", "clipboard", "Kiểm tra máy, thử phần cứng, báo cáo");
 
-    public static AppModule Engine { get; } = new("engine", "Lõi điều phối tác vụ", "Lõi", "0.4.1", "listcheck", "Hàng đợi, xác minh, nhật ký");
+    public static AppModule Engine { get; } = new("engine", "Lõi điều phối tác vụ", "Lõi", "0.5.0", "listcheck", "Hàng đợi, xác minh, nhật ký");
 
     public static AppModule Modules { get; } = new("modules", "Mô-đun & Cập nhật", "Cập nhật", "0.3.0", "refresh", "Phiên bản các mô-đun");
 

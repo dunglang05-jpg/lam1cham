@@ -15,6 +15,8 @@ public sealed class WinGetInstallTask : ITaskModule, IDescribesCurrentState
     public static readonly Version MinimumWinGet = new(1, 6);
 
     private readonly WinGetClient _client;
+    private Task<Preflight>? _prepared;
+    private bool? _hasPreferredLocale;
 
     public WinGetInstallTask(SoftwarePackage package, WinGetClient client)
     {
@@ -54,9 +56,93 @@ public sealed class WinGetInstallTask : ITaskModule, IDescribesCurrentState
 
     public TaskDescriptor Descriptor { get; }
 
+    /// <summary>Kết quả kiểm tra trước khi cài. <c>HasPreferredLocale</c> null: không biết, cứ thử bản tiếng Việt.</summary>
+    private sealed record Preflight(PreconditionResult Result, bool? HasPreferredLocale)
+    {
+        public long At { get; } = System.Diagnostics.Stopwatch.GetTimestamp();
+
+        /// <summary>
+        /// Chỉ dùng lại kết quả rõ ràng và còn mới. Kiểm tra trước báo lỗi (ví dụ nguồn WinGet đang bận) thì tới lượt kiểm tra lại,
+        /// để không bỏ qua ứng dụng vì lỗi nhất thời lúc chạy nền.
+        /// </summary>
+        public bool IsUsable =>
+            Result.Outcome is PreconditionOutcome.Met or PreconditionOutcome.AlreadyInDesiredState
+            && System.Diagnostics.Stopwatch.GetElapsedTime(At) < TimeSpan.FromMinutes(15);
+    }
+
+    /// <summary>Chạy trước phần kiểm tra (chỉ đọc) trong lúc ứng dụng khác đang cài. Kết quả chỉ dùng cho một lần kiểm tra.</summary>
+    internal Task PrepareAsync(SemaphoreSlim slots, CancellationToken cancellationToken)
+    {
+        // Ghi lại ngay (kể cả khi còn chờ lượt chạy) để tới lượt cài không chạy trùng các lệnh này.
+        var work = RunAsync();
+        Volatile.Write(ref _prepared, work);
+        return work;
+
+        async Task<Preflight> RunAsync()
+        {
+            await Task.Yield();
+            await slots.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                return await PreflightAsync(cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                slots.Release();
+            }
+        }
+    }
+
     public async Task<PreconditionResult> CheckPreconditionsAsync(TaskContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        Preflight? preflight = null;
+        if (Interlocked.Exchange(ref _prepared, null) is { } prepared)
+        {
+            try
+            {
+                preflight = await prepared.WaitAsync(cancellationToken).ConfigureAwait(false);
+            }
+#pragma warning disable CA1031 // Kiểm tra trước lỗi thì kiểm tra lại từ đầu.
+            catch (Exception ex) when (ex is not OutOfMemoryException && !cancellationToken.IsCancellationRequested)
+#pragma warning restore CA1031
+            {
+                context.Log.Info($"Kiểm tra trước qua WinGet chưa xong ({ex.GetType().Name}); kiểm tra lại.", Descriptor.Id);
+            }
+        }
+
+        var early = preflight is { IsUsable: true };
+        if (!early)
+        {
+            preflight = await PreflightAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        _hasPreferredLocale = preflight!.HasPreferredLocale ?? _hasPreferredLocale;
+        context.Log.Info($"Kiểm tra trước khi cài qua WinGet: chờ {watch.Elapsed.TotalSeconds:0} giây{(early ? " (đã kiểm tra trước)" : "")}.", Descriptor.Id);
+        return preflight.Result;
+    }
+
+    private async Task<Preflight> PreflightAsync(CancellationToken cancellationToken)
+    {
+        if (await FindProblemOrInstalledAsync(cancellationToken).ConfigureAwait(false) is { } early)
+        {
+            return new Preflight(early, null);
+        }
+
+        // Hai lệnh chỉ đọc độc lập: chạy cùng lúc.
+        var publisher = _client.CheckPublisherAsync(Package, cancellationToken);
+        var locale = _client.HasInstallerForLocaleAsync(PackageId, PreferredLocale, cancellationToken);
+        await Task.WhenAll(publisher, locale).ConfigureAwait(false);
+        var problem = await publisher.ConfigureAwait(false);
+        return new Preflight(
+            problem is null ? PreconditionResult.Met() : PreconditionResult.NotMet(problem),
+            await locale.ConfigureAwait(false));
+    }
+
+    /// <summary>Lý do không cài hoặc "đã cài sẵn"; null nếu cần cài.</summary>
+    private async Task<PreconditionResult?> FindProblemOrInstalledAsync(CancellationToken cancellationToken)
+    {
         var version = WinGetClient.ParseVersion(await _client.GetVersionAsync(cancellationToken).ConfigureAwait(false));
         if (version is null)
         {
@@ -75,16 +161,14 @@ public sealed class WinGetInstallTask : ITaskModule, IDescribesCurrentState
             return PreconditionResult.NotMet(otherUser);
         }
 
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-        var presence = await _client.GetPresenceAsync(PackageId, cancellationToken).ConfigureAwait(false);
-        if (presence.Presence == InstallPresence.Installed)
+        // Registry nhanh hơn một lệnh winget list vài giây; không thấy thì vẫn hỏi WinGet.
+        if (InstallDetector.FindEvidence(Package) is { } found)
         {
-            return PreconditionResult.AlreadyInDesiredState("Đã cài sẵn.");
+            return PreconditionResult.AlreadyInDesiredState($"Đã cài sẵn ({found}).");
         }
 
-        var publisherProblem = await _client.CheckPublisherAsync(Package, cancellationToken).ConfigureAwait(false);
-        context.Log.Info($"Kiểm tra trước khi cài qua WinGet (winget list + show) mất {watch.Elapsed.TotalSeconds:0} giây.", Descriptor.Id);
-        return publisherProblem is null ? PreconditionResult.Met() : PreconditionResult.NotMet(publisherProblem);
+        var presence = await _client.GetPresenceAsync(PackageId, cancellationToken).ConfigureAwait(false);
+        return presence.Presence == InstallPresence.Installed ? PreconditionResult.AlreadyInDesiredState("Đã cài sẵn.") : null;
     }
 
     public async Task<ExecuteResult> ExecuteAsync(TaskContext context, CancellationToken cancellationToken)
@@ -94,7 +178,7 @@ public sealed class WinGetInstallTask : ITaskModule, IDescribesCurrentState
         // QĐ-001 Q-04: toàn máy khi gói hỗ trợ, ngược lại để WinGet cài theo phạm vi mặc định của gói.
         // QĐ-006: ưu tiên bản tiếng Việt; gói không có bản tiếng Việt thì cài bản mặc định.
         ProcessResult? result = null;
-        foreach (var (machineScope, locale) in Attempts(Package.MachineWide))
+        foreach (var (machineScope, locale) in Attempts(Package.MachineWide, _hasPreferredLocale != false))
         {
             if (!machineScope && Package.MachineWide && result is not null && UserContext.DifferentUserReason is { } otherUser)
             {
@@ -138,10 +222,15 @@ public sealed class WinGetInstallTask : ITaskModule, IDescribesCurrentState
     }
 
     /// <summary>Thứ tự thử: (toàn máy, tiếng Việt) → (toàn máy) → (mặc định, tiếng Việt) → (mặc định).</summary>
-    internal static IReadOnlyList<(bool MachineScope, string? Locale)> Attempts(bool machineWide) =>
-        machineWide
-            ? [(true, PreferredLocale), (true, null), (false, PreferredLocale), (false, null)]
-            : [(false, PreferredLocale), (false, null)];
+    /// <param name="tryPreferredLocale">false khi đã biết gói không có bản tiếng Việt: bỏ các lần thử chắc chắn hỏng.</param>
+    internal static IReadOnlyList<(bool MachineScope, string? Locale)> Attempts(bool machineWide, bool tryPreferredLocale = true) =>
+        (machineWide, tryPreferredLocale) switch
+        {
+            (true, true) => [(true, PreferredLocale), (true, null), (false, PreferredLocale), (false, null)],
+            (true, false) => [(true, null), (false, null)],
+            (false, true) => [(false, PreferredLocale), (false, null)],
+            (false, false) => [(false, null)],
+        };
 
     private async Task<ProcessResult> InstallAsync(TaskContext context, bool machineScope, string? locale, CancellationToken cancellationToken)
     {
@@ -160,6 +249,11 @@ public sealed class WinGetInstallTask : ITaskModule, IDescribesCurrentState
 
     public async Task<VerifyResult> VerifyAsync(TaskContext context, CancellationToken cancellationToken)
     {
+        if (InstallDetector.FindEvidence(Package) is { } found)
+        {
+            return VerifyResult.Passed($"Đã thấy {found} trên máy.");
+        }
+
         var presence = await _client.GetPresenceAsync(PackageId, cancellationToken).ConfigureAwait(false);
         return presence.Presence switch
         {
