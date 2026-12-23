@@ -32,7 +32,7 @@ public static class ModuleCatalog
 
     public static AppModule Software { get; } = new("software", "Phần mềm thiết yếu", "Phần mềm", "0.8.0", "download", "Danh sách từ Web Admin; ưu tiên link có chữ ký số (tải trước khi đang cài), WinGet dự phòng; xác minh sau khi cài");
 
-    public static AppModule Windows { get; } = new("windows", "Cài đặt & Tối ưu Windows", "Windows", "0.8.1", "gear", "Thiết lập Windows có hoàn tác, gồm tắt BitLocker");
+    public static AppModule Windows { get; } = new("windows", "Cài đặt & Tối ưu Windows", "Windows", "0.8.2", "gear", "Thiết lập Windows có hoàn tác, gồm tắt BitLocker");
 
     public static AppModule Disk { get; } = new("disk", "Ổ đĩa & Tài khoản", "Ổ đĩa", "0.6.5", "disk", "Ổ đĩa, chia ổ, đổi tên máy, sửa tài khoản");
 

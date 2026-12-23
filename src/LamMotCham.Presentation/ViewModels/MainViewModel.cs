@@ -551,13 +551,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         RunReport? report = null;
         // Tải trước file cài của các app cài bằng link trong lúc app khác đang cài (PO duyệt 01/11/2026).
         var prefetch = LinkPrefetcher.Begin(rows.Select(r => r.App).OfType<AppInstallTask>(), m => S.Log.Info(m));
+        if (rows.Any(r => r.Entry.Module is LamMotCham.Windows.Checks.InventoryCheckTask))
+        {
+            S.Inventory.Prewarm();
+        }
+
         try
         {
             var modules = rows.Select(r => r.Entry.Module).ToList();
             var token = _runCts.Token;
             // Tác vụ thay đổi máy xong thì kiểm tra chạy sau đọc lại thông tin máy (ví dụ BitLocker sau khi Tắt BitLocker).
             var changing = rows.Where(r => !r.IsReadOnly).Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
-            var runProgress = new LamMotCham.Windows.Probe.InventoryRefreshProgress(progress, changing, S.Inventory.Invalidate);
+            var runProgress = new LamMotCham.Windows.Probe.InventoryRefreshProgress(progress, changing, S.Inventory.InvalidateAfterTask);
             report = await Task.Run(() => S.Orchestrator.RunAsync(modules, confirmed, runProgress, token));
             foreach (var outcome in report.Tasks)
             {

@@ -175,11 +175,17 @@ internal static class InventoryScript
         }
         """;
 
+    /// <summary>
+    /// Nhóm không bị tác vụ nào trong hàng đợi làm thay đổi (kích hoạt Windows, dịch vụ và lịch sử Windows Update):
+    /// đọc nền một lần từ đầu lượt chạy rồi dùng cho cả lượt. "Đang chờ khởi động lại" nằm ở nhóm khác nên vẫn đọc mới.
+    /// </summary>
+    public const string StableGroup = "banQuyenCapNhat";
+
     /// <summary>Các nhóm chạy song song: tên nhóm và script đầy đủ (đầu + các phần + cuối).</summary>
     public static IReadOnlyList<(string Name, string Script)> Groups { get; } =
     [
         ("cauHinh", Header + "\n" + CauHinh + "\n" + Footer),
-        ("banQuyenCapNhat", Header + "\n" + BanQuyenCapNhat + "\n" + Footer),
+        (StableGroup, Header + "\n" + BanQuyenCapNhat + "\n" + Footer),
         ("baoMatMang", Header + "\n" + BaoMatMang + "\n" + Footer),
         ("thietBiUngDung", Header + "\n" + ThietBiUngDung + "\n" + Footer),
     ];
