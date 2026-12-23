@@ -40,7 +40,7 @@ public sealed class InventoryProvider : IDisposable
     /// <summary>Số nhóm thu thập (để hiển thị tiến độ).</summary>
     public static int GroupCount => InventoryScript.Groups.Count;
 
-    /// <summary>Thời gian đọc từng nhóm lần gần nhất, để ghi log.</summary>
+    /// <summary>Thời gian đọc từng nhóm và từng phần trong nhóm ("nhóm/phần") lần gần nhất, để ghi log.</summary>
     public IReadOnlyDictionary<string, TimeSpan> GroupTimes => _times;
 
     /// <summary>Buộc lần đọc kế tiếp thu thập lại mọi nhóm (người dùng bấm làm mới, bắt đầu hoặc kết thúc lượt chạy).</summary>
@@ -93,8 +93,8 @@ public sealed class InventoryProvider : IDisposable
     public Task<InventorySnapshot> GetAsync(IProgress<int>? progress, CancellationToken cancellationToken) => GetAsync(null, progress, cancellationToken);
 
     /// <summary>
-    /// Đọc thông tin máy. Nhóm nào chưa có hoặc hết hạn đều được bắt đầu đọc, nhưng chỉ chờ các nhóm trong
-    /// <paramref name="needed"/>; phần còn lại đọc nền cho bước kiểm tra sau.
+    /// Đọc thông tin máy. Chỉ chờ các nhóm trong <paramref name="needed"/>; nhóm khác mà bước kiểm tra sau có thể cần
+    /// (<see cref="InventoryScript.CheckGroups"/>) được đọc nền nếu chưa có hoặc hết hạn.
     /// </summary>
     /// <param name="needed">Tên các nhóm cần (hằng số của <see cref="InventoryScript"/>); null: mọi nhóm.</param>
     internal async Task<InventorySnapshot> GetAsync(IReadOnlyCollection<string>? needed, IProgress<int>? progress, CancellationToken cancellationToken)
@@ -104,10 +104,13 @@ public sealed class InventoryProvider : IDisposable
         {
             foreach (var g in InventoryScript.Groups)
             {
-                var work = Ensure(g);
                 if (needed is null || needed.Contains(g.Name))
                 {
-                    waits.Add((g.Name, work));
+                    waits.Add((g.Name, Ensure(g)));
+                }
+                else if (InventoryScript.CheckGroups.Contains(g.Name))
+                {
+                    _ = Ensure(g);
                 }
             }
         }
@@ -157,6 +160,19 @@ public sealed class InventoryProvider : IDisposable
         var watch = Stopwatch.StartNew();
         var part = await _runGroup(group.Name, group.Script, cts.Token).ConfigureAwait(false);
         _times[group.Name] = watch.Elapsed;
+
+        // Thời gian từng phần chỉ để ghi log, không thuộc thông tin máy.
+        if (part.Remove("sectionMs", out var sections) && sections is JsonObject ms)
+        {
+            foreach (var (name, value) in ms)
+            {
+                if (value is JsonValue v && v.TryGetValue<long>(out var elapsed))
+                {
+                    _times[$"{group.Name}/{name}"] = TimeSpan.FromMilliseconds(elapsed);
+                }
+            }
+        }
+
         return part;
     }
 

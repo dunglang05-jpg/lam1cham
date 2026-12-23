@@ -380,7 +380,7 @@ internal static class E2EAll
         if (inventory is not null)
         {
             inventory.Invalidate();
-            var times = string.Join(", ", inventory.GroupTimes.Select(t => string.Create(CultureInfo.InvariantCulture, $"{t.Key} {t.Value.TotalSeconds:0}s")));
+            var times = string.Join(", ", inventory.GroupTimes.OrderBy(t => t.Key, StringComparer.Ordinal).Select(t => string.Create(CultureInfo.InvariantCulture, $"{t.Key} {t.Value.TotalSeconds:0.0}s")));
             Console.WriteLine($"::notice title=Thu thập thông tin máy · {title}::{times}");
         }
 

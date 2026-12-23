@@ -10,14 +10,18 @@ internal static class InventoryScript
     private const string Header = """
         $r = [ordered]@{}
         $errs = New-Object System.Collections.ArrayList
+        $secs = [ordered]@{}
         function Sec([string]$name, [scriptblock]$body) {
+          $sw = [System.Diagnostics.Stopwatch]::StartNew()
           try { & $body } catch { [void]$errs.Add("${name}: $($_.Exception.Message)") }
+          $secs[$name] = [int64]$sw.ElapsedMilliseconds
         }
         function D($v) { if ($null -eq $v) { $null } else { ([datetime]$v).ToUniversalTime().ToString('o') } }
         """;
 
     private const string Footer = """
         $r.errors = @($errs)
+        $r.sectionMs = $secs
         $r | ConvertTo-Json -Depth 6 -Compress
         """;
 
@@ -41,7 +45,9 @@ internal static class InventoryScript
           if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired') { $p += 'WindowsUpdate' }
           $r.pendingReboot = @($p)
         }
+        """;
 
+    private const string TaiKhoan = """
         Sec 'users' {
           $r.localUsersEnabled = @(Get-LocalUser -ErrorAction Stop | Where-Object { $_.Enabled }).Count
         }
@@ -177,8 +183,14 @@ internal static class InventoryScript
         }
         """;
 
-    /// <summary>Đọc lại sau mọi tác vụ thay đổi máy: ổ đĩa, BitLocker, chờ khởi động lại, tài khoản.</summary>
+    /// <summary>Đọc lại sau mọi tác vụ thay đổi máy: ổ đĩa, BitLocker, chờ khởi động lại.</summary>
     public const string State = "trangThai";
+
+    /// <summary>
+    /// Số tài khoản cục bộ, chỉ để hiển thị ở trang Ổ đĩa. Không bước kiểm tra nào dùng nên không đọc trong lượt chạy:
+    /// nằm chung với <see cref="State"/> thì nhóm đó mất 20–24 giây mỗi lần đọc (đo trên máy GitHub 23/12/2026).
+    /// </summary>
+    public const string Accounts = "taiKhoan";
 
     /// <summary>Cấu hình và phần cứng.</summary>
     public const string Hardware = "phanCung";
@@ -200,7 +212,11 @@ internal static class InventoryScript
         new(Licensing, Header + "\n" + BanQuyenCapNhat + "\n" + Footer, RefreshAfter.NextRun),
         new(Security, Header + "\n" + BaoMat + "\n" + Footer, RefreshAfter.SoftwareInstall),
         new(Apps, Header + "\n" + ThietBiUngDung + "\n" + Footer, RefreshAfter.AnyChange),
+        new(Accounts, Header + "\n" + TaiKhoan + "\n" + Footer, RefreshAfter.AnyChange),
     ];
+
+    /// <summary>Các nhóm mà bước kiểm tra trong hàng đợi có thể cần.</summary>
+    public static IReadOnlyList<string> CheckGroups { get; } = [State, Hardware, Licensing, Security, Apps];
 }
 
 /// <summary>Trong một lượt chạy, dữ liệu của nhóm hết giá trị sau việc gì.</summary>

@@ -81,6 +81,42 @@ public sealed class InventoryPrewarmTests
     }
 
     [Fact]
+    public async Task Checks_never_read_the_accounts_group_but_the_screen_does()
+    {
+        var reader = new Reader();
+        using var provider = Provider(reader);
+
+        provider.BeginRun();
+        await provider.GetAsync([InventoryScript.State], null, CancellationToken.None);
+        await provider.GetAsync(InventoryScript.CheckGroups, null, CancellationToken.None);
+        Assert.Equal(0, reader.Calls(InventoryScript.Accounts));
+        Assert.Equal(1, reader.Calls(InventoryScript.State));
+
+        await provider.GetAsync(CancellationToken.None);
+        Assert.Equal(1, reader.Calls(InventoryScript.Accounts));
+    }
+
+    [Fact]
+    public void Every_group_but_accounts_is_available_to_checks()
+    {
+        Assert.Equal(
+            InventoryScript.Groups.Select(g => g.Name).Where(n => n != InventoryScript.Accounts).Order(StringComparer.Ordinal),
+            InventoryScript.CheckGroups.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task Section_times_are_logged_and_kept_out_of_the_snapshot()
+    {
+        using var provider = new InventoryProvider(null, null, (name, _, _) => Task.FromResult(
+            JsonNode.Parse("""{"x":1,"errors":[],"sectionMs":{"users":1500}}""")!.AsObject()));
+
+        var s = await provider.GetAsync([InventoryScript.State], null, CancellationToken.None);
+
+        Assert.Null(s.Obj("sectionMs"));
+        Assert.Equal(TimeSpan.FromMilliseconds(1500), provider.GroupTimes[InventoryScript.State + "/users"]);
+    }
+
+    [Fact]
     public async Task A_new_run_or_manual_refresh_reads_everything_again()
     {
         var reader = new Reader();

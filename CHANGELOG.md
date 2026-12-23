@@ -23,7 +23,8 @@ Giảm thời gian cài phần mềm (PO yêu cầu 23/12/2026). Vẫn chỉ m�
   - phần cứng, kích hoạt Windows và Windows Update được đọc nền trong lúc cài phần mềm, một lần mỗi lượt chạy;
   - diệt virus và tường lửa chỉ đọc lại sau khi cài phần mềm;
   - ổ đĩa, BitLocker, chờ khởi động lại, ứng dụng vẫn đọc lại sau mỗi tác vụ thay đổi máy;
-  - mỗi bước chỉ chờ phần thông tin nó cần.
+  - mỗi bước chỉ chờ phần thông tin nó cần;
+  - số tài khoản trên máy (chỉ hiện ở trang Ổ đĩa) không đọc trong lượt chạy nữa.
 
 **Lõi điều phối tác vụ (`engine`) 0.5.0**
 - Hàng đợi biết trình cài nào còn chờ tải. Chỉ đổi thứ tự trong nhóm trình cài liền nhau, không vượt qua tác vụ loại khác hay phụ thuộc. Báo cáo giữ thứ tự đã chọn.

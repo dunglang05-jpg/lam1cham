@@ -11,14 +11,14 @@ public sealed class InventoryCheckTask : ReadOnlyCheckTask
 {
     private readonly InventoryProvider _provider;
     private readonly Func<InventorySnapshot, VerifyResult> _evaluate;
-    private readonly IReadOnlyCollection<string>? _groups;
+    private readonly IReadOnlyCollection<string> _groups;
 
     public InventoryCheckTask(string id, string name, InventoryProvider provider, Func<InventorySnapshot, VerifyResult> evaluate, PrivilegeLevel privilege = PrivilegeLevel.User)
         : this(id, name, provider, evaluate, null, privilege)
     {
     }
 
-    /// <param name="groups">Nhóm thông tin mà phép đánh giá đọc tới: chỉ chờ các nhóm này. Null: chờ mọi nhóm.</param>
+    /// <param name="groups">Nhóm thông tin mà phép đánh giá đọc tới: chỉ chờ các nhóm này. Null: mọi nhóm dành cho bước kiểm tra.</param>
     internal InventoryCheckTask(
         string id,
         string name,
@@ -27,7 +27,7 @@ public sealed class InventoryCheckTask : ReadOnlyCheckTask
         IReadOnlyCollection<string>? groups,
         PrivilegeLevel privilege = PrivilegeLevel.User)
     {
-        _groups = groups;
+        _groups = groups ?? InventoryScript.CheckGroups;
         _provider = provider;
         _evaluate = evaluate;
         Descriptor = new TaskDescriptor
