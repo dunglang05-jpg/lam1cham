@@ -16,17 +16,17 @@ public sealed class StatusChip : Border
         nameof(Text), typeof(string), typeof(StatusChip), new PropertyMetadata(null, (d, _) => ((StatusChip)d).Update()));
 
     private static readonly Brush GrayBg = Frozen("#F0F3F8");
-    private static readonly Brush GrayFg = Frozen("#67768B");
+    private static readonly Brush GrayFg = Frozen("#566479");
     private static readonly Brush BlueBg = Frozen("#EAF2FF");
-    private static readonly Brush BlueFg = Frozen("#2369D8");
+    private static readonly Brush BlueFg = Frozen("#1F5FC6");
     private static readonly Brush GreenBg = Frozen("#E5F8F0");
-    private static readonly Brush GreenFg = Frozen("#0B9466");
+    private static readonly Brush GreenFg = Frozen("#08734F");
     private static readonly Brush RedBg = Frozen("#FFE9ED");
     private static readonly Brush RedFg = Frozen("#B4233F");
     private static readonly Brush AmberBg = Frozen("#FFF3DD");
-    private static readonly Brush AmberFg = Frozen("#A66A07");
+    private static readonly Brush AmberFg = Frozen("#8A5600");
     private static readonly Brush InfoBg = Frozen("#EAF2FF");
-    private static readonly Brush InfoFg = Frozen("#2369D8");
+    private static readonly Brush InfoFg = Frozen("#1F5FC6");
 
     private static readonly Dictionary<string, (string Glyph, Brush Bg, Brush Fg, string Label)> States = new(StringComparer.Ordinal)
     {

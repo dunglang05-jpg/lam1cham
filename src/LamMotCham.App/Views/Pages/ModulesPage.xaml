@@ -25,7 +25,7 @@
                                Visibility="{Binding CopiedText, Converter={StaticResource NotEmpty}}" />
                 </StackPanel>
                 <StackPanel>
-                    <TextBlock Text="Cập nhật ứng dụng" FontSize="13" FontWeight="ExtraBold" />
+                    <TextBlock Text="Cập nhật ứng dụng" Style="{StaticResource CardTitle}" />
                     <TextBlock FontSize="12" Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" Margin="0,4,0,0"
                                Text="Bản thử nghiệm cập nhật bằng cách tải file EXE mới từ GitHub Actions. Tự kiểm tra cập nhật sẽ có khi máy chủ cập nhật sẵn sàng (giai đoạn 3): kiểm tra SHA-256 và chữ ký, không cập nhật khi đang chạy tác vụ, giữ bản cũ để khôi phục." />
                 </StackPanel>
@@ -50,7 +50,7 @@
                                     <Image Source="{Binding IconKey, Converter={StaticResource Icon}}" Width="21" Height="21" Style="{StaticResource IconImage}" />
                                 </Border>
                             </DockPanel>
-                            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="ExtraBold" Margin="0,14,0,4" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Margin="0,14,0,4" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{Binding Summary}" FontSize="12" Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" MinHeight="34" />
                         </StackPanel>
                     </Border>

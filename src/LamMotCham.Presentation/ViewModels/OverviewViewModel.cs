@@ -115,7 +115,7 @@ public sealed class OverviewViewModel : ObservableObject
         FullSetupLines =
         [
             new("download", full.Count(r => r.Entry.Category == TaskCategory.Software).ToString(System.Globalization.CultureInfo.InvariantCulture), "phần mềm"),
-            new("gear", full.Count(r => r.Entry.Category == TaskCategory.WindowsSettings && !r.IsReadOnly).ToString(System.Globalization.CultureInfo.InvariantCulture), "thiết lập Windows"),
+            new("gear", full.Count(r => r.Entry.Category == TaskCategory.WindowsSettings && !r.IsReadOnly).ToString(System.Globalization.CultureInfo.InvariantCulture), "thiết lập"),
             new("sparkle", full.Count(r => r.Entry.Category == TaskCategory.Cleanup).ToString(System.Globalization.CultureInfo.InvariantCulture), "nhóm file tạm"),
             new("clipboard", full.Count(r => r.IsReadOnly).ToString(System.Globalization.CultureInfo.InvariantCulture), "mục kiểm tra"),
         ];

@@ -4,21 +4,12 @@
              xmlns:vm="clr-namespace:LamMotCham.Presentation.ViewModels;assembly=LamMotCham.Presentation"
              xmlns:c="clr-namespace:LamMotCham.App.Controls">
     <!-- Mô-đun "software" (QĐ-002) — bố cục canvas: thanh lọc, bảng danh mục, thẻ "Danh sách đã chọn" bên phải -->
-    <UserControl.Resources>
-        <Style x:Key="Th" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="10" />
-            <Setter Property="FontWeight" Value="ExtraBold" />
-            <Setter Property="Foreground" Value="#75849A" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-    </UserControl.Resources>
-
     <StackPanel>
         <c:PageHeader Eyebrow="THƯ VIỆN ỨNG DỤNG" Heading="Phần mềm cần thiết" ModuleLabel="{Binding Module.Label}"
                       Description="Danh sách lấy từ Web Admin mỗi lần đăng nhập. Ứng dụng đã có trên máy được bỏ qua; mỗi ứng dụng chỉ báo thành công sau khi xác minh.">
             <Button Style="{StaticResource SecondaryButton}" Command="{Binding RefreshStatusCommand}">
                 <StackPanel Orientation="Horizontal">
-                    <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=refresh}" Width="16" Height="16" Style="{StaticResource IconImage}" Margin="0,0,7,0" />
+                    <c:GlyphIcon Key="refresh" Margin="0,0,7,0" />
                     <TextBlock Text="Kiểm tra trạng thái cài" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
@@ -72,7 +63,7 @@
             </ItemsControl>
         </DockPanel>
 
-        <c:SplitPanel SideWidth="270" StackBelow="860" Gap="15">
+        <c:SplitPanel SideWidth="270" StackBelow="860" Gap="15" StickySide="True">
             <!-- Bảng danh mục -->
             <Border Style="{StaticResource CardFlush}" VerticalAlignment="Top">
                 <StackPanel>
@@ -82,7 +73,7 @@
                                 <Run Text="{Binding Visible.Count, Mode=OneWay}" /> <Run Text="mục" />
                             </TextBlock>
                         </Border>
-                        <TextBlock Text="Danh mục ứng dụng" FontSize="13" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                        <TextBlock Text="Danh mục ứng dụng" Style="{StaticResource CardTitle}" />
                     </DockPanel>
 
                     <!-- PO 01/11/2026: bỏ bảng 1 hàng dọc (cột tên quá rộng); dàn ứng dụng thành thẻ nằm ngang, tự xuống dòng theo bề rộng màn hình. -->
@@ -138,7 +129,7 @@
                                                 <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
                                                     <TextBlock Text="{Binding Group}" FontSize="11" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center" />
                                                     <TextBlock Text=" · " FontSize="11" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center" />
-                                                    <TextBlock Text="Khuyến nghị" FontSize="11" FontWeight="Bold" Foreground="#248A3D" VerticalAlignment="Center"
+                                                    <TextBlock Text="Khuyến nghị" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SuccessTextBrush}" VerticalAlignment="Center"
                                                                Visibility="{Binding IsRecommended, Converter={StaticResource Vis}}" />
                                                     <TextBlock Text="Tùy chọn" FontSize="11" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center"
                                                                Visibility="{Binding IsRecommended, Converter={StaticResource Vis}, ConverterParameter=invert}" />
@@ -216,17 +207,28 @@
                 </StackPanel>
             </Border>
 
-            <!-- Danh sách đã chọn (.sticky-card) -->
+            <!-- Danh sách đã chọn: đứng yên khi cuộn danh mục; nút cài nằm trên danh sách nên luôn thấy dù chọn nhiều ứng dụng -->
             <Border Style="{StaticResource Card}" VerticalAlignment="Top">
                 <StackPanel>
-                    <TextBlock Text="Danh sách đã chọn" FontSize="13" FontWeight="ExtraBold" />
-                    <TextBlock Text="{Binding SelectedCountText}" FontSize="26" FontWeight="ExtraBold" Foreground="{StaticResource HeadingBrush}" Margin="0,8,0,0" />
+                    <TextBlock Text="Danh sách đã chọn" Style="{StaticResource CardTitle}" />
+                    <TextBlock Text="{Binding SelectedCountText}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource HeadingBrush}" Margin="0,8,0,0" />
                     <TextBlock Text="{Binding SkipNote}" FontSize="11" Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" Margin="0,2,0,8" />
 
-                    <ItemsControl ItemsSource="{Binding SelectedRows}" Focusable="False">
+                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding InstallCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,4,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <c:GlyphIcon Key="download" Margin="0,0,7,0" />
+                            <TextBlock Text="{Binding InstallLabel}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding PlanCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,8,0,0"
+                            Content="Xem kế hoạch cài" />
+                    <TextBlock Text="{Binding QueueText}" Style="{StaticResource Meta}" HorizontalAlignment="Center" Margin="0,6,0,0"
+                               Visibility="{Binding QueueEmpty, Converter={StaticResource Vis}, ConverterParameter=invert}" />
+
+                    <ItemsControl ItemsSource="{Binding SelectedRows}" Focusable="False" Margin="0,10,0,0">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:TaskRowViewModel}">
-                                <Border BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,0,0,1" Padding="0,8">
+                                <Border BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,1,0,0" Padding="0,6">
                                     <DockPanel>
                                         <Grid DockPanel.Dock="Left" Width="29" Height="29" Margin="0,0,9,0">
                                             <Border CornerRadius="9" Background="#F2F7FF" Visibility="{Binding ShowInitial, Converter={StaticResource Vis}, ConverterParameter=invert}">
@@ -252,17 +254,6 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-
-                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding InstallCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,16,0,0">
-                        <StackPanel Orientation="Horizontal">
-                            <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=download}" Width="16" Height="16" Style="{StaticResource IconImage}" Margin="0,0,7,0" />
-                            <TextBlock Text="{Binding InstallLabel}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-                    </Button>
-                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding PlanCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,8,0,0"
-                            Content="Xem kế hoạch cài" />
-                    <TextBlock Text="{Binding QueueText}" Style="{StaticResource Meta}" HorizontalAlignment="Center" Margin="0,6,0,0"
-                               Visibility="{Binding QueueEmpty, Converter={StaticResource Vis}, ConverterParameter=invert}" />
                 </StackPanel>
             </Border>
         </c:SplitPanel>

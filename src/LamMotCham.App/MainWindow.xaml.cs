@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Media;
 using LamMotCham.Presentation.ViewModels;
 
@@ -69,6 +70,15 @@ public partial class MainWindow : Window
         {
             Width = PreferredWidth;
             Height = PreferredHeight;
+        }
+    }
+
+    /// <summary>Mở trang mới thì về đầu trang (trước đây giữ vị trí cuộn của trang cũ nên trang mới hiện từ giữa).</summary>
+    private void OnPageChanged(object? sender, DataTransferEventArgs e)
+    {
+        if (ReferenceEquals(e.TargetObject, PageHost))
+        {
+            PageScroller.ScrollToTop();
         }
     }
 

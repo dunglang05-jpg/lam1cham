@@ -98,7 +98,7 @@
                             </Button.Template>
                         </Button>
                         <StackPanel VerticalAlignment="Center" Margin="14,0,0,0">
-                            <TextBlock Text="Cần đọc thông tin máy trước (Đọc lại ở thẻ bên phải)." FontSize="11" Foreground="White" FontWeight="SemiBold" TextWrapping="Wrap"
+                            <TextBlock Text="Cần đọc thông tin máy trước: bấm “Đọc thông tin máy” ở thẻ thiết bị." FontSize="11" Foreground="White" FontWeight="SemiBold" TextWrapping="Wrap"
                                        Visibility="{Binding Machine.Unchecked, Converter={StaticResource Vis}}" />
                         </StackPanel>
                     </DockPanel>
@@ -115,12 +115,14 @@
                             <Image Source="{Binding Converter={StaticResource Icon}, ConverterParameter=laptop}" Width="22" Height="22" Style="{StaticResource IconImage}" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Machine.ModelText}" FontSize="14" FontWeight="ExtraBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Machine.ModelText}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
                             <TextBlock FontSize="11" Foreground="{StaticResource Text2Brush}" TextTrimming="CharacterEllipsis">
                                 <Run Text="Tên máy:" /> <Run Text="{Binding Machine.ComputerName, Mode=OneWay}" FontWeight="SemiBold" />
                             </TextBlock>
                         </StackPanel>
                     </DockPanel>
+                    <TextBlock Text="CPU, RAM, ổ đĩa, pin và phiên bản Windows sẽ hiện ở đây sau khi đọc máy." Style="{StaticResource Secondary}" Margin="0,12,0,4"
+                               Visibility="{Binding Machine.Unchecked, Converter={StaticResource Vis}}" />
                     <ItemsControl ItemsSource="{Binding Machine.Specs}" Margin="0,10,0,0" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:SpecRow}">
@@ -171,7 +173,7 @@
                             <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Command="{Binding StartCommand}" MinHeight="32" FontSize="12" Padding="12,0"
                                     VerticalAlignment="Center" Margin="10,0,0,0" Content="Bắt đầu →" AutomationProperties.Name="{Binding Title}" />
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </DockPanel>
                     </Border>
