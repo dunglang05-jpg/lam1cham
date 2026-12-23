@@ -6,7 +6,7 @@ using LamMotCham.Core.Tasks;
 namespace LamMotCham.Core.Tests;
 
 /// <summary>Task giả lập có thể cấu hình từng bước, ghi lại số lần gọi.</summary>
-internal sealed class FakeTask : ITaskModule
+internal sealed class FakeTask : ITaskModule, IInstallReadiness
 {
     private int _executeCalls;
 
@@ -36,6 +36,10 @@ internal sealed class FakeTask : ITaskModule
 
     public Func<CancellationToken, Task<VerifyResult>> Verify { get; set; } =
         _ => Task.FromResult(VerifyResult.Passed());
+
+    public bool IsWaitingForDownload { get; set; }
+
+    public bool CanRunEarly { get; set; }
 
     public int ExecuteCalls => Volatile.Read(ref _executeCalls);
 

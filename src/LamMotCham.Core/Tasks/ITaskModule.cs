@@ -63,6 +63,19 @@ public interface ITaskModule
     Task<VerifyResult> RollbackAsync(TaskContext context, CancellationToken cancellationToken);
 }
 
+/// <summary>
+/// Trình cài có thể đang chờ file tải về. Hàng đợi dùng thông tin này để cài trước ứng dụng đã sẵn sàng
+/// thay vì đứng chờ mạng; vẫn chỉ chạy một trình cài tại một thời điểm.
+/// </summary>
+public interface IInstallReadiness
+{
+    /// <summary>File cài đang tải dở: chạy ngay thì chỉ đứng chờ.</summary>
+    bool IsWaitingForDownload { get; }
+
+    /// <summary>Chạy được ngay mà không cần chờ tải trước hay chờ người bấm, nên được phép lên trước.</summary>
+    bool CanRunEarly { get; }
+}
+
 /// <summary>Lớp cơ sở cho task chỉ đọc: không có Execute thay đổi hệ thống và không có rollback.</summary>
 public abstract class ReadOnlyCheckTask : ITaskModule
 {

@@ -247,7 +247,7 @@ public sealed class InstallSpeedTests
     }
 
     [Fact]
-    public async Task At_most_two_downloads_run_at_once()
+    public async Task Parallel_downloads_are_limited()
     {
         var p = Packages();
         var running = 0;
@@ -275,6 +275,79 @@ public sealed class InstallSpeedTests
         }
 
         Assert.Equal(LinkPrefetcher.MaxParallel, peak);
+    }
+
+    [Fact]
+    public async Task Readiness_follows_the_download_state()
+    {
+        var p = Packages();
+        var gate = new TaskCompletionSource();
+        var big = new DirectInstallTask(p["App Link"]);
+        var small = new DirectInstallTask(p["App Link"]);
+        var broken = new DirectInstallTask(p["App Link"]);
+        using var prefetcher = new LinkPrefetcher(async (t, _, ct) =>
+        {
+            if (ReferenceEquals(t, big))
+            {
+                await gate.Task.WaitAsync(ct);
+            }
+
+            return (ReferenceEquals(t, broken) ? null : FakeFile(), "");
+        });
+
+        prefetcher.Start([big, small, broken]);
+        await WaitUntil(() => prefetcher.IsReady(small) && !prefetcher.IsPending(broken));
+
+        Assert.True(prefetcher.IsPending(big));
+        Assert.False(prefetcher.IsReady(big));
+        Assert.False(prefetcher.IsPending(small));
+
+        // Tải lỗi: không chờ, nhưng cũng không được lên trước vì còn phải tải lại.
+        Assert.False(prefetcher.IsReady(broken));
+
+        gate.SetResult();
+        await WaitUntil(() => prefetcher.IsReady(big));
+    }
+
+    [Fact]
+    public void Installer_that_needs_an_operator_never_jumps_the_queue()
+    {
+        var p = Packages();
+        Assert.False(new DirectInstallTask(p["App Link"]).NeedsOperator);
+        Assert.True(new DirectInstallTask(p["Nhiều bản"]).NeedsOperator);
+    }
+
+    [Fact]
+    public void Vietnamese_attempts_are_skipped_only_when_known_missing()
+    {
+        Assert.Equal(new (bool, string?)[] { (true, null), (false, null) }, WinGetInstallTask.Attempts(machineWide: true, tryPreferredLocale: false));
+        Assert.Equal(new (bool, string?)[] { (false, null) }, WinGetInstallTask.Attempts(machineWide: false, tryPreferredLocale: false));
+
+        var hash = new string('a', 64);
+        Assert.True(WinGetClient.ReadHasInstaller(0, $"Trình cài đặt:\n  SHA256: {hash}\n"));
+        Assert.False(WinGetClient.ReadHasInstaller(0, "Trình cài đặt:\n  Không có bộ cài phù hợp\n"));
+        Assert.False(WinGetClient.ReadHasInstaller(WinGetClient.NoApplicableInstaller, ""));
+
+        // WinGet cũ không hiểu tham số hoặc lỗi mạng: không biết, vẫn thử bản tiếng Việt.
+        Assert.Null(WinGetClient.ReadHasInstaller(1, ""));
+    }
+
+    [Fact]
+    public async Task Stalled_download_fails_as_network_error_but_user_cancel_stays_cancel()
+    {
+        static async Task<int> Stall(CancellationToken ct)
+        {
+            await Task.Delay(Timeout.Infinite, ct);
+            return 0;
+        }
+
+        var stalled = await Assert.ThrowsAsync<HttpIOException>(
+            () => LinkDownloader.WithIdleTimeoutAsync(Stall, TimeSpan.FromMilliseconds(50), CancellationToken.None));
+        Assert.True(DirectInstallTask.IsTransientDownloadError(stalled));
+
+        using var user = new CancellationTokenSource(50);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => LinkDownloader.WithIdleTimeoutAsync(Stall, TimeSpan.FromMinutes(1), user.Token));
     }
 
     private static DownloadedFile FakeFile()
