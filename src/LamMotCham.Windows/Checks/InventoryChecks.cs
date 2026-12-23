@@ -11,9 +11,23 @@ public sealed class InventoryCheckTask : ReadOnlyCheckTask
 {
     private readonly InventoryProvider _provider;
     private readonly Func<InventorySnapshot, VerifyResult> _evaluate;
+    private readonly IReadOnlyCollection<string> _groups;
 
     public InventoryCheckTask(string id, string name, InventoryProvider provider, Func<InventorySnapshot, VerifyResult> evaluate, PrivilegeLevel privilege = PrivilegeLevel.User)
+        : this(id, name, provider, evaluate, null, privilege)
     {
+    }
+
+    /// <param name="groups">Nhóm thông tin mà phép đánh giá đọc tới: chỉ chờ các nhóm này. Null: mọi nhóm dành cho bước kiểm tra.</param>
+    internal InventoryCheckTask(
+        string id,
+        string name,
+        InventoryProvider provider,
+        Func<InventorySnapshot, VerifyResult> evaluate,
+        IReadOnlyCollection<string>? groups,
+        PrivilegeLevel privilege = PrivilegeLevel.User)
+    {
+        _groups = groups ?? InventoryScript.CheckGroups;
         _provider = provider;
         _evaluate = evaluate;
         Descriptor = new TaskDescriptor
@@ -33,7 +47,7 @@ public sealed class InventoryCheckTask : ReadOnlyCheckTask
 
     public override async Task<VerifyResult> VerifyAsync(TaskContext context, CancellationToken cancellationToken)
     {
-        var snapshot = await _provider.GetAsync(cancellationToken).ConfigureAwait(false);
+        var snapshot = await _provider.GetAsync(_groups, null, cancellationToken).ConfigureAwait(false);
         return _evaluate(snapshot);
     }
 }

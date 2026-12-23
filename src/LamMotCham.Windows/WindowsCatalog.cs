@@ -107,7 +107,7 @@ public static class WindowsCatalog
         yield return Setting(new TimeSyncTask(), GroupMaintenance, "Yêu cầu Windows đồng bộ giờ rồi đo lại độ lệch.", "clock",
             new TaskDetails("Yêu cầu dịch vụ Windows Time đồng bộ ngay.", "Giờ sai làm lỗi chứng chỉ, đăng nhập và cập nhật.",
                 "Có Internet; dịch vụ Windows Time không bị tắt.", "Quản trị viên", "Không đổi máy chủ thời gian.", "Không cần hoàn tác."));
-        yield return Check(new InventoryCheckTask("win.update", "Trạng thái Windows Update", s.Inventory, InventoryChecks.WindowsUpdate),
+        yield return Check(new InventoryCheckTask("win.update", "Trạng thái Windows Update", s.Inventory, InventoryChecks.WindowsUpdate, [InventoryScript.State, InventoryScript.Licensing]),
             TaskCategory.WindowsSettings, GroupMaintenance, "Dịch vụ, lần cập nhật gần nhất, khởi động lại đang chờ.", "refresh");
 
         yield return Setting(Reg(store, "win.fileext", "Hiện phần mở rộng file", [new(Advanced, "HideFileExt", 0)],
@@ -175,17 +175,17 @@ public static class WindowsCatalog
             new TaskDetails("Đổi 4 giá trị thời gian của gói nguồn đang dùng.", "Tiết kiệm pin, tránh máy nóng khi gập.",
                 "Không có. Giá trị “Pin” không có tác dụng trên máy không có pin.", "Quản trị viên", "Máy tắt màn hình và ngủ sớm hơn khi không dùng.",
                 "Giá trị cũ được lưu lại."), impact: TaskImpact.Medium);
-        yield return Check(new InventoryCheckTask("win.startup", "Ứng dụng khởi động cùng Windows", s.Inventory, InventoryChecks.StartupApps),
+        yield return Check(new InventoryCheckTask("win.startup", "Ứng dụng khởi động cùng Windows", s.Inventory, InventoryChecks.StartupApps, [InventoryScript.Apps]),
             TaskCategory.WindowsSettings, GroupPerformance, "Liệt kê để xem xét, không tự tắt.", "power");
-        yield return Check(new InventoryCheckTask("win.trial", "Phần mềm dùng thử cài sẵn", s.Inventory, InventoryChecks.TrialSoftware),
+        yield return Check(new InventoryCheckTask("win.trial", "Phần mềm dùng thử cài sẵn", s.Inventory, InventoryChecks.TrialSoftware, [InventoryScript.Apps]),
             TaskCategory.WindowsSettings, GroupPerformance, "Phát hiện và hướng dẫn gỡ bằng trình gỡ chính thức. Không tự gỡ.", "trash");
     }
 
     private static IEnumerable<TaskCatalogEntry> DiskAndAccount(CatalogServices s)
     {
-        yield return Check(new InventoryCheckTask("disk.bitlocker", "BitLocker / mã hóa thiết bị", s.Inventory, InventoryChecks.BitLocker, PrivilegeLevel.Administrator),
+        yield return Check(new InventoryCheckTask("disk.bitlocker", "BitLocker / mã hóa thiết bị", s.Inventory, InventoryChecks.BitLocker, [InventoryScript.State], PrivilegeLevel.Administrator),
             TaskCategory.DiskAndAccount, null, "Đọc trạng thái mã hóa. Không hiển thị và không ghi khóa khôi phục.", "lock");
-        yield return Check(new InventoryCheckTask("disk.health", "Dung lượng và sức khỏe ổ đĩa", s.Inventory, InventoryChecks.DiskHealth),
+        yield return Check(new InventoryCheckTask("disk.health", "Dung lượng và sức khỏe ổ đĩa", s.Inventory, InventoryChecks.DiskHealth, [InventoryScript.State, InventoryScript.Hardware]),
             TaskCategory.DiskAndAccount, null, "Cảnh báo khi ổ hệ thống còn dưới 20 GB hoặc ổ báo lỗi.", "disk");
     }
 

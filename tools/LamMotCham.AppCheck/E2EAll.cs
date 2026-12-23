@@ -362,10 +362,10 @@ internal static class E2EAll
         IProgress<TaskStatusUpdate> progress = capture;
         if (inventory is not null)
         {
-            inventory.Invalidate();
-            inventory.Prewarm();
+            inventory.BeginRun();
             var changing = entries.Where(e => !e.IsReadOnly).Select(e => e.Module.Descriptor.Id).ToHashSet(StringComparer.Ordinal);
-            progress = new InventoryRefreshProgress(capture, changing, inventory.InvalidateAfterTask);
+            progress = new InventoryRefreshProgress(capture, changing,
+                id => inventory.InvalidateAfterTask(softwareInstall: entries.Single(e => e.Module.Descriptor.Id == id).Category == TaskCategory.Software));
         }
 
         try
@@ -379,7 +379,8 @@ internal static class E2EAll
 
         if (inventory is not null)
         {
-            var times = string.Join(", ", inventory.GroupTimes.Select(t => string.Create(CultureInfo.InvariantCulture, $"{t.Key} {t.Value.TotalSeconds:0}s")));
+            inventory.Invalidate();
+            var times = string.Join(", ", inventory.GroupTimes.OrderBy(t => t.Key, StringComparer.Ordinal).Select(t => string.Create(CultureInfo.InvariantCulture, $"{t.Key} {t.Value.TotalSeconds:0.0}s")));
             Console.WriteLine($"::notice title=Thu thập thông tin máy · {title}::{times}");
         }
 
