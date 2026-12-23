@@ -21,7 +21,7 @@ public enum InstallRoute
 /// ứng dụng loại "Trang web" thì tạo lối tắt. Ứng dụng hiện mờ (thiếu cách cài) báo "Không hỗ trợ" kèm lý do.
 /// Chỉ báo thành công sau khi xác minh; không có cách xác minh thì báo cần chú ý.
 /// </summary>
-public sealed class AppInstallTask : ITaskModule, IDescribesCurrentState
+public sealed class AppInstallTask : ITaskModule, IDescribesCurrentState, IInstallReadiness
 {
     private readonly WinGetClient _winGet;
     private readonly WinGetInstallTask? _winGetTask;
@@ -68,6 +68,21 @@ public sealed class AppInstallTask : ITaskModule, IDescribesCurrentState
     /// để kiểm tra "đã cài sẵn" và xác minh sau cài bằng registry thay cho các lệnh winget chậm.
     /// </summary>
     public bool PrefersLink => Package.IsAvailable && Package.Kind != InstallKind.Web && Direct is { IsAutomatic: true } && InstallDetector.CanDetect(Package);
+
+    /// <summary>File cài đang được tải trước và chưa xong.</summary>
+    public bool IsWaitingForDownload => PrefersLink && LinkPrefetcher.Current?.IsPending(Direct!) == true;
+
+    /// <summary>
+    /// Cài được ngay: file đã tải xong, hoặc cài qua WinGet / tạo lối tắt. Trình cài phải có người bấm (Office, Kaspersky, ESET)
+    /// không được lên trước, để không chặn các ứng dụng cài im lặng.
+    /// </summary>
+    public bool CanRunEarly => Package.IsAvailable && (PrefersLink
+        ? !Direct!.NeedsOperator && LinkPrefetcher.Current?.IsReady(Direct) == true
+        : Package.Kind == InstallKind.Web || (_winGetTask is not null && _winGet.IsAvailable));
+
+    /// <summary>Kiểm tra trước bằng WinGet (chỉ đọc) để lúc tới lượt không phải chờ.</summary>
+    internal Task PrepareWinGetAsync(SemaphoreSlim slots, CancellationToken cancellationToken) =>
+        _winGetTask is not null && _winGet.IsAvailable && Package.IsAvailable ? _winGetTask.PrepareAsync(slots, cancellationToken) : Task.CompletedTask;
 
     /// <summary>Lần chạy gần nhất phát hiện ứng dụng đã có sẵn (không cài lại).</summary>
     public bool WasAlreadyInstalled { get; private set; }

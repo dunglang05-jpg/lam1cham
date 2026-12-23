@@ -85,6 +85,37 @@ public static class ProcessRunner
         return new ProcessResult(process.ExitCode, stdout.ToString(), stderr.ToString());
     }
 
+    /// <summary>
+    /// Chạy trình cài đặt và chờ đúng tiến trình đó thoát. Không nối output như <see cref="RunAsync"/>: khi nối, việc chờ
+    /// chỉ xong lúc mọi tiến trình con giữ output cũng thoát, nên trình cài mở luôn ứng dụng vừa cài sẽ làm hàng đợi
+    /// đứng chờ tới khi ứng dụng đó đóng. Không bao giờ dừng trình cài.
+    /// </summary>
+    public static async Task<int> RunInstallerAsync(string fileName, IEnumerable<string> arguments)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+        ArgumentNullException.ThrowIfNull(arguments);
+        if (!Path.IsPathFullyQualified(fileName))
+        {
+            throw new ArgumentException("Phải dùng đường dẫn tuyệt đối để tránh chạy nhầm chương trình cùng tên.", nameof(fileName));
+        }
+
+        var startInfo = new ProcessStartInfo(fileName)
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WorkingDirectory = Path.GetDirectoryName(fileName) ?? Environment.CurrentDirectory,
+        };
+        foreach (var argument in arguments)
+        {
+            startInfo.ArgumentList.Add(argument);
+        }
+
+        using var process = Process.Start(startInfo)
+            ?? throw new InvalidOperationException($"Không khởi chạy được {Path.GetFileName(fileName)}.");
+        await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
+        return process.ExitCode;
+    }
+
     private static void TryKill(Process process)
     {
         try

@@ -15,7 +15,7 @@ public sealed record PrefetchedFile(DownloadedFile File, string Note, TimeSpan W
 public sealed class LinkPrefetcher : IDisposable
 {
     /// <summary>Số file tải cùng lúc.</summary>
-    public const int MaxParallel = 2;
+    public const int MaxParallel = 3;
 
     /// <summary>Không tải trước khi ổ hệ thống còn ít hơn mức này (file tải trước nằm chờ trên ổ).</summary>
     public const long MinFreeBytes = 10L * 1024 * 1024 * 1024;
@@ -26,11 +26,17 @@ public sealed class LinkPrefetcher : IDisposable
     private readonly SemaphoreSlim _slots = new(MaxParallel, MaxParallel);
     private readonly CancellationTokenSource _cts = new();
     private readonly Func<DirectInstallTask, Action<long, long?>, CancellationToken, Task<(DownloadedFile? File, string Note)>> _download;
+    private readonly Func<DownloadedFile, bool> _isTrusted;
+    private readonly SemaphoreSlim _prepareSlots = new(2, 2);
     private int _disposed;
 
-    public LinkPrefetcher(Func<DirectInstallTask, Action<long, long?>, CancellationToken, Task<(DownloadedFile? File, string Note)>>? download = null)
+    /// <param name="isTrusted">Kiểm tra chữ ký sớm để biết link có dùng được không; lúc cài vẫn kiểm tra lại.</param>
+    public LinkPrefetcher(
+        Func<DirectInstallTask, Action<long, long?>, CancellationToken, Task<(DownloadedFile? File, string Note)>>? download = null,
+        Func<DownloadedFile, bool>? isTrusted = null)
     {
         _download = download ?? DownloadAsync;
+        _isTrusted = isTrusted ?? (f => Authenticode.Check(f.Path).IsTrusted);
     }
 
     /// <summary>Bộ tải trước của lượt chạy hiện tại (null khi không có lượt nào).</summary>
@@ -42,13 +48,19 @@ public sealed class LinkPrefetcher : IDisposable
         ArgumentNullException.ThrowIfNull(apps);
         var prefetcher = new LinkPrefetcher();
         Interlocked.Exchange(ref _current, prefetcher)?.Dispose();
+        var queue = apps.ToList();
+        foreach (var app in queue.Where(a => !a.PrefersLink))
+        {
+            _ = prefetcher.PrepareWinGetAsync(app);
+        }
+
         if (!HasRoomOnSystemDrive())
         {
             log?.Invoke("Ổ hệ thống còn dưới 10 GB: không tải trước, mỗi ứng dụng tải lúc tới lượt.");
             return prefetcher;
         }
 
-        var started = prefetcher.Start(apps.Where(a => a.PrefersLink).Select(a => a.Direct!));
+        var started = prefetcher.Start(queue.Where(a => a.PrefersLink));
         if (started > 0)
         {
             log?.Invoke($"Tải trước {started} file cài (tối đa {MaxParallel} file cùng lúc) trong lúc cài.");
@@ -65,11 +77,54 @@ public sealed class LinkPrefetcher : IDisposable
         prefetcher.Dispose();
     }
 
+    /// <summary>File của task này đang tải dở (hoặc đang chờ tới lượt tải).</summary>
+    internal bool IsPending(DirectInstallTask task) => _jobs.TryGetValue(task, out var job) && !job.Work!.IsCompleted;
+
+    /// <summary>File của task này đã tải xong và chưa được lấy ra.</summary>
+    internal bool IsReady(DirectInstallTask task) =>
+        _jobs.TryGetValue(task, out var job) && job.Work!.IsCompletedSuccessfully && job.Work.Result.File is not null;
+
+    /// <summary>
+    /// Chạy trước các lệnh winget chỉ đọc (list, show) trong lúc ứng dụng khác đang cài, tối đa 2 ứng dụng cùng lúc.
+    /// Lỗi thì bỏ qua: tới lượt sẽ kiểm tra lại như bình thường.
+    /// </summary>
+    private async Task PrepareWinGetAsync(AppInstallTask app)
+    {
+        try
+        {
+            await app.PrepareWinGetAsync(_prepareSlots, _cts.Token).ConfigureAwait(false);
+        }
+#pragma warning disable CA1031 // Chuẩn bị trước chỉ là tăng tốc.
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+#pragma warning restore CA1031
+        {
+            // Tới lượt sẽ kiểm tra lại.
+        }
+    }
+
+    private bool IsTrustedSafely(DownloadedFile file)
+    {
+        try
+        {
+            return _isTrusted(file);
+        }
+#pragma warning disable CA1031 // Kiểm tra sớm chỉ để chuẩn bị dự phòng; kết quả quyết định là lần kiểm tra ngay trước khi cài.
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+#pragma warning restore CA1031
+        {
+            return true;
+        }
+    }
+
+    internal int Start(IEnumerable<DirectInstallTask> tasks) => Start(tasks.Select(t => ((AppInstallTask?)null, t)));
+
+    internal int Start(IEnumerable<AppInstallTask> apps) => Start(apps.Select(a => ((AppInstallTask?)a, a.Direct!)));
+
     /// <summary>Xếp hàng tải cho từng task. Trả về số task đã xếp hàng.</summary>
-    internal int Start(IEnumerable<DirectInstallTask> tasks)
+    private int Start(IEnumerable<(AppInstallTask? App, DirectInstallTask Direct)> items)
     {
         var count = 0;
-        foreach (var task in tasks)
+        foreach (var (app, task) in items)
         {
             if (!task.IsAutomatic || _jobs.ContainsKey(task))
             {
@@ -77,7 +132,7 @@ public sealed class LinkPrefetcher : IDisposable
             }
 
             var job = new Job(task.SelectedVariant);
-            job.Work = RunAsync(task, job);
+            job.Work = RunAsync(app, task, job);
             _jobs[task] = job;
             count++;
         }
@@ -159,7 +214,7 @@ public sealed class LinkPrefetcher : IDisposable
         }
     }
 
-    private async Task<(DownloadedFile? File, string Note)> RunAsync(DirectInstallTask task, Job job)
+    private async Task<(DownloadedFile? File, string Note)> RunAsync(AppInstallTask? app, DirectInstallTask task, Job job)
     {
         await Task.Yield();
         var token = _cts.Token;
@@ -174,7 +229,15 @@ public sealed class LinkPrefetcher : IDisposable
 
         try
         {
-            return await _download(task, job.OnBytes, token).ConfigureAwait(false);
+            var result = await _download(task, job.OnBytes, token).ConfigureAwait(false);
+
+            // Link chắc chắn không dùng được (K-Lite: file không có chữ ký): chuẩn bị WinGet ngay, không đợi tới lượt mới biết.
+            if (app is not null && result.File is { } file && task.EffectiveKind != InstallKind.Zip && !IsTrustedSafely(file))
+            {
+                _ = PrepareWinGetAsync(app);
+            }
+
+            return result;
         }
 #pragma warning disable CA1031 // Tải trước chỉ là tăng tốc: lỗi bất kỳ thì lúc cài tải lại như bình thường.
         catch (Exception ex) when (ex is not OutOfMemoryException)

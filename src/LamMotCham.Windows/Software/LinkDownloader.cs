@@ -52,6 +52,9 @@ public static class LinkDownloader
     /// <summary>Giới hạn dung lượng một file cài.</summary>
     public const long MaxBytes = 6L * 1024 * 1024 * 1024;
 
+    /// <summary>Máy chủ không gửi thêm byte nào trong khoảng này thì coi là đứt mạng, để không treo cả hàng đợi.</summary>
+    public static readonly TimeSpan IdleTimeout = TimeSpan.FromSeconds(60);
+
     private const int MaxPageChars = 3 * 1024 * 1024;
 
     private static readonly HttpClient Http = CreateClient();
@@ -136,7 +139,8 @@ public static class LinkDownloader
         var watch = Stopwatch.StartNew();
         try
         {
-            using var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+            using var response = await WithIdleTimeoutAsync(
+                ct => Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct), IdleTimeout, cancellationToken).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
             var final = response.RequestMessage?.RequestUri ?? url;
             if (final.Scheme != Uri.UriSchemeHttps)
@@ -164,7 +168,7 @@ public static class LinkDownloader
             {
                 var buffer = new byte[81920];
                 int read;
-                while ((read = await input.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+                while ((read = await WithIdleTimeoutAsync(ct => input.ReadAsync(buffer, ct).AsTask(), IdleTimeout, cancellationToken).ConfigureAwait(false)) > 0)
                 {
                     total += read;
                     if (total > MaxBytes)
@@ -188,6 +192,21 @@ public static class LinkDownloader
         {
             TryDeleteDirectory(dir);
             throw;
+        }
+    }
+
+    /// <summary>Chạy một bước mạng; quá thời gian im lặng thì báo lỗi mạng (thử lại được), khác với người dùng hủy.</summary>
+    internal static async Task<T> WithIdleTimeoutAsync<T>(Func<CancellationToken, Task<T>> step, TimeSpan idle, CancellationToken cancellationToken)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(idle);
+        try
+        {
+            return await step(limit.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new HttpIOException(HttpRequestError.ConnectionError, $"Máy chủ không gửi dữ liệu trong {idle.TotalSeconds:0} giây.");
         }
     }
 

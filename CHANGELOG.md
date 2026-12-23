@@ -2,6 +2,24 @@
 
 Ghi theo bản ứng dụng, chia theo mô-đun (xem `docs/decisions/QD-002-Cau-Truc-Mo-Dun-Va-Cap-Nhat.md`).
 
+## Chưa phát hành
+
+Giảm thời gian cài phần mềm (PO yêu cầu 23/12/2026). Vẫn chỉ một trình cài chạy tại một thời điểm, vẫn kiểm tra chữ ký số ngay trước khi cài.
+
+**Phần mềm thiết yếu (`software`) 0.8.0**
+- Ứng dụng tới lượt mà file còn đang tải thì cài trước ứng dụng đã tải xong. Trình cài cần người bấm (Office, Kaspersky, ESET) không được lên trước.
+- Tải trước tối đa 3 file cùng lúc (trước là 2), để file nhỏ không phải xếp sau hai file lớn.
+- Ứng dụng cài qua WinGet: các lệnh kiểm tra chạy nền trong lúc ứng dụng khác đang cài.
+- Gói không có bản tiếng Việt thì bỏ luôn lần thử tiếng Việt; vẫn ưu tiên bản tiếng Việt khi có.
+- Nhận biết "đã cài" bằng registry trước, không thấy mới hỏi `winget list`.
+- File tải trước không có chữ ký hợp lệ (K-Lite) thì chuẩn bị WinGet ngay, không đợi tới lượt.
+- Trình cài thoát là sang bước tiếp, kể cả khi nó mở luôn ứng dụng vừa cài.
+- Tìm ứng dụng sau khi cài mỗi 1 giây (trước là 5 giây).
+- Máy chủ ngừng gửi dữ liệu 60 giây thì báo lỗi mạng và chuyển cách cài khác, không treo hàng đợi.
+
+**Lõi điều phối tác vụ (`engine`) 0.5.0**
+- Hàng đợi biết trình cài nào còn chờ tải. Chỉ đổi thứ tự trong nhóm trình cài liền nhau, không vượt qua tác vụ loại khác hay phụ thuộc. Báo cáo giữ thứ tự đã chọn.
+
 ## 1.2.1 — 30/11/2026
 
 **Khung ứng dụng (`shell`) 0.13.1**
