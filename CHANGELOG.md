@@ -18,6 +18,9 @@ Giảm thời gian cài phần mềm (PO yêu cầu 23/12/2026). Vẫn chỉ m�
 - Máy chủ ngừng gửi dữ liệu 60 giây thì báo lỗi mạng và chuyển cách cài khác, không treo hàng đợi.
 - Khung "Danh sách đã chọn" đứng yên khi cuộn danh mục; nút "Cài … ứng dụng" đưa lên trên danh sách nên luôn thấy.
 
+**Cài đặt & Tối ưu Windows (`windows`) 0.8.2**
+- Trạng thái Windows Update và kích hoạt Windows được đọc nền trong lúc cài phần mềm, và chỉ đọc một lần mỗi lượt chạy. Trước đây bước này đứng chờ 49–178 giây khi thử trên máy GitHub. "Đang chờ khởi động lại", BitLocker, ổ đĩa, ứng dụng vẫn đọc mới sau mỗi tác vụ thay đổi máy.
+
 **Lõi điều phối tác vụ (`engine`) 0.5.0**
 - Hàng đợi biết trình cài nào còn chờ tải. Chỉ đổi thứ tự trong nhóm trình cài liền nhau, không vượt qua tác vụ loại khác hay phụ thuộc. Báo cáo giữ thứ tự đã chọn.
 

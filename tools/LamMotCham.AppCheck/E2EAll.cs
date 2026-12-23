@@ -56,7 +56,7 @@ internal static class E2EAll
         foreach (var round in new[] { 1, 2 })
         {
             var entries = WindowsCatalog.Build(services).Where(e => e.IsInPack(TaskPack.FullSetup)).ToList();
-            var set = await RunBatchAsync($"Thiết lập đầy đủ — lượt {round}", entries, md, problems, ct);
+            var set = await RunBatchAsync($"Thiết lập đầy đủ — lượt {round}", entries, md, problems, ct, inventory: inventory);
             first ??= set;
             foreach (var (entry, outcome) in set.Results)
             {
@@ -346,7 +346,8 @@ internal static class E2EAll
         StringBuilder md,
         List<string> problems,
         CancellationToken ct,
-        bool rebootExpected = false)
+        bool rebootExpected = false,
+        InventoryProvider? inventory = null)
     {
         Console.WriteLine($"=== {title}: {entries.Count} tác vụ");
         var log = new InMemoryRunLogger();
@@ -356,13 +357,30 @@ internal static class E2EAll
         var modules = entries.Select(e => e.Module).ToList();
         var prefetch = LinkPrefetcher.Begin(modules.OfType<AppInstallTask>(), m => log.Info(m));
         RunReport report;
+
+        // Như ứng dụng thật: đọc nền thông tin Windows Update, và đọc lại thông tin máy sau mỗi tác vụ thay đổi máy.
+        IProgress<TaskStatusUpdate> progress = capture;
+        if (inventory is not null)
+        {
+            inventory.Invalidate();
+            inventory.Prewarm();
+            var changing = entries.Where(e => !e.IsReadOnly).Select(e => e.Module.Descriptor.Id).ToHashSet(StringComparer.Ordinal);
+            progress = new InventoryRefreshProgress(capture, changing, inventory.InvalidateAfterTask);
+        }
+
         try
         {
-            report = await orchestrator.RunAsync(modules, confirmedByUser: true, capture, ct);
+            report = await orchestrator.RunAsync(modules, confirmedByUser: true, progress, ct);
         }
         finally
         {
             LinkPrefetcher.End(prefetch);
+        }
+
+        if (inventory is not null)
+        {
+            var times = string.Join(", ", inventory.GroupTimes.Select(t => string.Create(CultureInfo.InvariantCulture, $"{t.Key} {t.Value.TotalSeconds:0}s")));
+            Console.WriteLine($"::notice title=Thu thập thông tin máy · {title}::{times}");
         }
 
         var updates = capture.Snapshot();
