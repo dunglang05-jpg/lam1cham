@@ -1,0 +1,4 @@
+{"t":"2026-12-23T13:23:52.0962373+00:00","level":"Warning","task":null,"msg":"Bản build chưa có khóa máy chủ đăng nhập (LmcApiKey): không đăng nhập được."}
+{"t":"2026-12-23T13:23:52.1091258+00:00","level":"Info","task":null,"msg":"Khởi động Làm 1 Chạm."}
+{"t":"2026-12-23T13:24:01.2522724+00:00","level":"Info","task":null,"msg":"Khởi động Làm 1 Chạm."}
+{"t":"2026-12-23T13:24:01.8365999+00:00","level":"Info","task":null,"msg":"Không dùng được Wi-Fi miễn đăng nhập: Máy không có Wi-Fi hoặc dịch vụ WLAN đang tắt."}
