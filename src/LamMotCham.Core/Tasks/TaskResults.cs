@@ -30,6 +30,10 @@ public enum ExecuteOutcome
 {
     Completed,
     CompletedRebootRequired,
+
+    /// <summary>Trình cài đã tự ra lệnh cho Windows khởi động lại: không được bắt đầu tác vụ nào nữa.</summary>
+    CompletedRebootStarted,
+
     Failed,
 }
 
@@ -38,6 +42,8 @@ public sealed record ExecuteResult(ExecuteOutcome Outcome, string? Reason = null
     public static ExecuteResult Completed(string? note = null) => new(ExecuteOutcome.Completed, note);
 
     public static ExecuteResult RebootRequired(string reason) => new(ExecuteOutcome.CompletedRebootRequired, reason);
+
+    public static ExecuteResult RebootStarted(string reason) => new(ExecuteOutcome.CompletedRebootStarted, reason);
 
     /// <param name="isTransient">Chỉ đặt true cho lỗi tạm thời đã được xác định (mạng chập chờn, nguồn bận...).</param>
     public static ExecuteResult Failed(string reason, bool isTransient = false, string? errorCode = null) =>

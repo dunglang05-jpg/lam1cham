@@ -26,7 +26,8 @@ Giảm thời gian cài phần mềm (PO yêu cầu 23/12/2026). Vẫn chỉ m�
   - mỗi bước chỉ chờ phần thông tin nó cần;
   - số tài khoản trên máy (chỉ hiện ở trang Ổ đĩa) không đọc trong lượt chạy nữa.
 
-**Lõi điều phối tác vụ (`engine`) 0.5.0**
+**Lõi điều phối tác vụ (`engine`) 0.6.0**
+- Ứng dụng đòi khởi động lại không còn chặn các ứng dụng sau: cài hết rồi hỏi khởi động lại một lần ở cuối, ghi rõ ứng dụng nào cần. Vẫn không tự khởi động lại máy. Chỉ dừng khi trình cài đã tự khởi động lại máy (mã 1641).
 - Hàng đợi biết trình cài nào còn chờ tải. Chỉ đổi thứ tự trong nhóm trình cài liền nhau, không vượt qua tác vụ loại khác hay phụ thuộc. Báo cáo giữ thứ tự đã chọn.
 
 Tinh chỉnh giao diện trên nền 1.2.1. **Không thêm, không bớt tính năng**, giữ nguyên màu, bố cục và thanh bên.

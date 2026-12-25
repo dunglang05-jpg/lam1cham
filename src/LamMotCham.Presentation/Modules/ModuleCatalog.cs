@@ -40,7 +40,7 @@ public static class ModuleCatalog
 
     public static AppModule Handover { get; } = new("handover", "Kiểm tra & Bàn giao", "Bàn giao", "0.5.4", "clipboard", "Kiểm tra máy, thử phần cứng, báo cáo");
 
-    public static AppModule Engine { get; } = new("engine", "Lõi điều phối tác vụ", "Lõi", "0.5.0", "listcheck", "Hàng đợi, xác minh, nhật ký");
+    public static AppModule Engine { get; } = new("engine", "Lõi điều phối tác vụ", "Lõi", "0.6.0", "listcheck", "Hàng đợi, xác minh, nhật ký");
 
     public static AppModule Modules { get; } = new("modules", "Mô-đun & Cập nhật", "Cập nhật", "0.3.0", "refresh", "Phiên bản các mô-đun");
 

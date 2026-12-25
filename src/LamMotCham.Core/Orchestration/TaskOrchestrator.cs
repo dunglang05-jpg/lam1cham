@@ -18,6 +18,7 @@ public sealed class TaskOrchestrator
     private readonly TimeProvider _time;
     private int _running;
     private bool _unresponsive;
+    private bool _rebootStarted;
 
     public TaskOrchestrator(
         IRunLogger logger,
@@ -158,10 +159,10 @@ public sealed class TaskOrchestrator
             var d = task.Descriptor;
             TaskOutcome outcome;
 
-            if (halt is RunHaltReason.RebootRequired or RunHaltReason.UnresponsiveTask)
+            if (halt is RunHaltReason.RebootStarted or RunHaltReason.UnresponsiveTask)
             {
-                var reason = halt == RunHaltReason.RebootRequired
-                    ? "Chờ khởi động lại máy trước khi chạy tiếp."
+                var reason = halt == RunHaltReason.RebootStarted
+                    ? "Máy đang khởi động lại theo lệnh của trình cài. Chạy tiếp sau khi máy lên lại."
                     : "Hàng đợi đã dừng vì một task trước không phản hồi.";
                 outcome = outcomes[d.Id] with { Reason = reason };
             }
@@ -187,9 +188,11 @@ public sealed class TaskOrchestrator
                     : await WaitForResourcesAsync(task, progress, userToken).ConfigureAwait(false);
                 outcome = waitOutcome ?? await RunSingleAsync(task, progress, userToken).ConfigureAwait(false);
 
-                if (outcome.State == TaskState.WaitingForReboot)
+                // Cần khởi động lại thì vẫn chạy tiếp các task sau, hỏi khởi động lại một lần ở cuối lượt.
+                // Chỉ dừng khi trình cài đã tự ra lệnh khởi động lại: cài tiếp sẽ bị ngắt giữa chừng.
+                if (_rebootStarted)
                 {
-                    halt = RunHaltReason.RebootRequired;
+                    halt = RunHaltReason.RebootStarted;
                 }
                 else if (outcome.State == TaskState.Cancelled)
                 {
@@ -210,6 +213,7 @@ public sealed class TaskOrchestrator
         }
 
         _unresponsive = false;
+        _rebootStarted = false;
         var report = new RunReport
         {
             StartedAt = startedAt,
@@ -391,6 +395,7 @@ public sealed class TaskOrchestrator
             var reason = result.IsRetryable && d.Retry.MaxAttempts > 1
                 ? $"{result.Reason} (đã thử {attempt} lần)"
                 : result.Reason;
+            _rebootStarted = result.RebootStarted;
             return Finish(task, result.State, reason, attempt, startedAt);
         }
     }
@@ -465,6 +470,9 @@ public sealed class TaskOrchestrator
 
             case ExecuteOutcome.CompletedRebootRequired:
                 return AttemptResult.Final(TaskState.WaitingForReboot, exec.Reason ?? "Cần khởi động lại máy để hoàn tất.");
+
+            case ExecuteOutcome.CompletedRebootStarted:
+                return AttemptResult.Final(TaskState.WaitingForReboot, exec.Reason ?? "Trình cài đã tự khởi động lại máy.") with { RebootStarted = true };
 
             case ExecuteOutcome.Completed:
                 {
@@ -684,7 +692,7 @@ public sealed class TaskOrchestrator
     private static string Join(string prefix, string? detail) =>
         string.IsNullOrWhiteSpace(detail) ? prefix : $"{prefix} {detail}";
 
-    private readonly record struct AttemptResult(TaskState State, string? Reason, bool IsRetryable)
+    private readonly record struct AttemptResult(TaskState State, string? Reason, bool IsRetryable, bool RebootStarted = false)
     {
         public static AttemptResult Final(TaskState state, string? reason) => new(state, reason, false);
 
